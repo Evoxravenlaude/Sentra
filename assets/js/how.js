@@ -14,7 +14,7 @@
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
   const pts = [];
-  let ref = 180, amm = 180, lastRefAt = START;
+  let ref = 100, amm = 100, lastRefAt = START;
   for (let i = 0; i <= N; i++) {
     const at = START + i * STEP;
     const d = new Date(at);
@@ -34,7 +34,13 @@
     pts.push({ at, ref, amm, sess: sess.id, label: sess.label, feedH, devPct, res, t: sess.t });
   }
 
+  let scale = 1;
   const cv = $('scrubCanvas'), range = $('scrubRange');
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let C = {};
+  const colours = () => { C = { ref: css('--accent-ink'), amm: css('--ink'), grid: css('--line-soft'), text: css('--faint'), Allow: css('--allow'), Warn: css('--warn'), Block: css('--block'), shade: css('--sunken') }; };
+  colours();
+  document.addEventListener('sentra:theme', () => { colours(); draw(); });
   let W = 0, H = 0, dpr = 1;
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -43,7 +49,6 @@
     cv.width = W * dpr; cv.height = H * dpr;
     draw();
   }
-  const COL = { Allow: '#1f9d55', Warn: '#e0a000', Block: '#d6402f' };
   function draw() {
     const c = cv.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -51,16 +56,14 @@
     const padX = 32, top = 24, bot = H - 30;
     let lo = Infinity, hi = -Infinity;
     for (const p of pts) { lo = Math.min(lo, p.ref, p.amm); hi = Math.max(hi, p.ref, p.amm); }
-    lo -= 2; hi += 2;
+    lo -= 1; hi += 1;
     const X = (i) => padX + (i / N) * (W - padX * 2);
     const Y = (v) => bot - ((v - lo) / (hi - lo)) * (bot - top);
     // verdict band along the bottom
     for (let i = 0; i < N; i++) {
-      c.fillStyle = COL[pts[i].res.verdict];
-      c.globalAlpha = 0.85;
+      c.fillStyle = C[pts[i].res.verdict];
       c.fillRect(X(i), bot + 10, X(i + 1) - X(i) + 0.5, 6);
-      c.globalAlpha = pts[i].sess === 'Closed' ? 0.07 : 0;
-      c.fillRect(X(i), top, X(i + 1) - X(i) + 0.5, bot - top);
+      if (pts[i].sess === 'Closed') { c.fillStyle = C.shade; c.fillRect(X(i), top, X(i + 1) - X(i) + 0.5, bot - top); }
     }
     c.globalAlpha = 1;
     const line = (key, color, w, dash) => {
@@ -69,18 +72,21 @@
       pts.forEach((p, i) => (i ? c.lineTo(X(i), Y(p[key])) : c.moveTo(X(i), Y(p[key]))));
       c.stroke(); c.setLineDash([]);
     };
-    line('ref', '#a796ff', 2.4);
-    line('amm', '#eee7da', 1.6);
+    line('ref', C.ref, 2.4);
+    line('amm', C.amm, 1.4);
     // labels
-    c.font = '500 11px "JetBrains Mono", monospace';
-    c.fillStyle = '#a796ff'; c.fillText('REFERENCE FEED', padX, top + 4);
-    c.fillStyle = '#eee7da'; c.fillText('AMM PRICE', padX + 130, top + 4);
+    c.font = '500 11px "Geist Mono", monospace';
+    c.fillStyle = C.ref; c.fillText('REFERENCE FEED', padX, top + 4);
+    c.fillStyle = C.amm; c.fillText('POOL PRICE', padX + 130, top + 4);
     // cursor
     const i = Math.round((+range.value / 1000) * N);
     const p = pts[i];
-    c.strokeStyle = 'rgba(238,231,218,.5)'; c.lineWidth = 1;
+    c.strokeStyle = C.text; c.lineWidth = 1;
     c.beginPath(); c.moveTo(X(i), top); c.lineTo(X(i), bot + 16); c.stroke();
-    [['ref', '#a796ff'], ['amm', '#eee7da']].forEach(([k, col]) => { c.fillStyle = col; c.beginPath(); c.arc(X(i), Y(p[k]), 5, 0, 7); c.fill(); });
+    [['ref', C.ref], ['amm', C.amm]].forEach(([k, col]) => { c.fillStyle = col; c.beginPath(); c.arc(X(i), Y(p[k]), 5, 0, 7); c.fill(); });
+    c.fillStyle = C.text; c.textAlign = 'right';
+    if (W > 600) c.fillText('$' + (p.ref * scale).toFixed(2) + ' ref · $' + (p.amm * scale).toFixed(2) + ' pool', W - padX, top + 4);
+    c.textAlign = 'left';
   }
 
   let lastKey = '';
@@ -89,10 +95,10 @@
     const p = pts[i];
     const t = p.t;
     const h12 = ((t.h + 11) % 12) + 1;
-    $('scrubWhen').textContent = `${t.weekday} ${h12}:${String(t.m).padStart(2, '0')} ${t.h < 12 ? 'AM' : 'PM'} ET · ${p.label} · feed ${p.feedH < 0.1 ? 'live' : p.feedH.toFixed(1) + ' h old'} · AMM ${p.devPct >= 0 ? '+' : ''}${p.devPct.toFixed(1)}%`;
+    $('scrubWhen').textContent = `${t.weekday} ${h12}:${String(t.m).padStart(2, '0')} ${t.h < 12 ? 'AM' : 'PM'} ET · ${p.label} · feed ${p.feedH < 0.1 ? 'live' : p.feedH.toFixed(1) + ' h old'} · pool ${p.devPct >= 0 ? '+' : ''}${p.devPct.toFixed(1)}%`;
     const r = p.res;
     const say = r.verdict === 'Allow' ? 'Bell to bell. Trade as normal.'
-      : r.bits & (1 << 8) && r.bits & (1 << 6) ? 'Stale feed, and the AMM has wandered off it.'
+      : r.bits & (1 << 8) && r.bits & (1 << 6) ? 'Stale feed, and the pool price has wandered off it.'
         : r.bits & (1 << 8) ? 'The reference is back. The AMM hasn’t caught up.'
           : r.bits & (1 << 6) ? 'The feed stopped. Nobody told your vault.'
             : r.bits & (1 << 2) ? 'The market just closed.'
@@ -101,7 +107,7 @@
     const key = r.verdict + r.bits;
     const st = $('scrubStamp');
     st.textContent = r.verdict.toUpperCase();
-    st.className = 'verdict-stamp ' + r.verdict.toLowerCase();
+    st.className = 'stamp ' + r.verdict.toLowerCase();
     if (key !== lastKey && lastKey) { void st.offsetWidth; st.classList.add('stamp-in'); }
     lastKey = key;
     $('scrubBits').textContent = `bits ${r.bits}${r.reasons.length ? ' · ' + r.reasons.map((b) => b.name).join(' · ') : ''}`;
@@ -112,18 +118,24 @@
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); update(); });
   size(); update();
 
+  window.SentraMarket.subscribe((d) => {
+    const t = d && d.bySym.NVDA;
+    if (t && t.b != null) { scale = window.SentraMarket.mid(t) / 100; $('scrubBase').textContent = 'NVDA\u2019s live price ($' + (scale * 100).toFixed(2) + ')'; draw(); }
+  }, { interval: 60000 });
+
   let playing = null;
+  const playLabel = (t) => { $('scrubPlay').querySelector('span').textContent = t; };
   $('scrubPlay').onclick = () => {
-    if (playing) { cancelAnimationFrame(playing); playing = null; $('scrubPlay').textContent = '▶ Play the weekend'; return; }
+    if (playing) { cancelAnimationFrame(playing); playing = null; playLabel('▶ Play the weekend'); return; }
     if (+range.value >= 1000) range.value = 0;
-    $('scrubPlay').textContent = '❚❚ Pause';
+    playLabel('❚❚ Pause');
     let last = performance.now();
     const step = (now) => {
       const dt = now - last; last = now;
       range.value = Math.min(1000, +range.value + dt * 0.08);
       update();
       if (+range.value < 1000) playing = requestAnimationFrame(step);
-      else { playing = null; $('scrubPlay').textContent = '↺ Play again'; }
+      else { playing = null; playLabel('↺ Play again'); }
     };
     playing = requestAnimationFrame(step);
   };
@@ -142,29 +154,28 @@
       <span class="eyebrow">0${i + 1}</span>
       <h3>${q}</h3>
       <p>${d}</p>
-      <p class="mono" style="font-size:11px;margin-top:16px;color:var(--ink)">${n}</p>
+      <p class="foot" style="margin-top:6px;padding-top:0;color:var(--ink-2)">${n}</p>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${bits.map((b) => { const B = S.BITS[b]; return `<span class="pill ${B.hard ? 'block' : 'warn'}" style="font-size:10px">${B.name}</span>`; }).join('')}</div>
     </article>`).join('');
-  const rio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: 0.1 });
-  document.querySelectorAll('#sources .reveal').forEach((el) => rio.observe(el));
+  window.SentraReveal($('sources'));
 
   /* ───────── sentinel quorum ───────── */
   const svg = $('quorum');
-  const NODES = [{ n: 'Railway', x: 80, y: 80 }, { n: 'Mac', x: 260, y: 56 }, { n: 'Phone', x: 440, y: 80 }];
+  const NODES = [{ n: 'Sentinel A', x: 80, y: 80 }, { n: 'Sentinel B', x: 260, y: 56 }, { n: 'Sentinel C', x: 440, y: 80 }];
   const G = { x: 260, y: 330 };
   const state = NODES.map(() => ({ s: 'ok', graceUntil: 0 }));
   svg.innerHTML = `
-    ${NODES.map((n, i) => `<path id="ln${i}" d="M${n.x} ${n.y + 30} Q ${(n.x + G.x) / 2} ${(n.y + G.y) / 2 - 10} ${G.x} ${G.y - 46}" fill="none" stroke="rgba(238,231,218,.18)" stroke-width="2" stroke-dasharray="4 6"/>`).join('')}
+    ${NODES.map((n, i) => `<path id="ln${i}" d="M${n.x} ${n.y + 30} Q ${(n.x + G.x) / 2} ${(n.y + G.y) / 2 - 10} ${G.x} ${G.y - 46}" fill="none" stroke="rgba(244,245,247,.3)" stroke-width="2" stroke-dasharray="4 6"/>`).join('')}
     ${NODES.map((n, i) => `<circle id="pulse${i}" r="5" fill="#1f9d55"/>`).join('')}
     ${NODES.map((n, i) => `<g class="qnode" id="qn${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="Toggle ${n.n} sentinel">
-      <circle cx="${n.x}" cy="${n.y}" r="30" fill="#1c1b19" stroke="#1f9d55" stroke-width="2.5" id="qc${i}"/>
+       <circle cx="${n.x}" cy="${n.y}" r="30" fill="#14171c" stroke="#1f9d55" stroke-width="2.5" id="qc${i}"/>
       <path d="M${n.x - 18} ${n.y} h8 l4 -9 l5 18 l4 -9 h15" fill="none" stroke="#1f9d55" stroke-width="2" id="qh${i}"/>
-      <text x="${n.x}" y="${n.y + 54}" text-anchor="middle" fill="#eee7da" font-family="JetBrains Mono" font-size="13">${n.n}</text>
-      <text x="${n.x}" y="${n.y + 72}" text-anchor="middle" fill="rgba(238,231,218,.5)" font-family="JetBrains Mono" font-size="11" id="qs${i}">alive</text>
+      <text x="${n.x}" y="${n.y + 54}" text-anchor="middle" fill="#f4f5f7" font-family="Geist Mono" font-size="13">${n.n}</text>
+      <text x="${n.x}" y="${n.y + 72}" text-anchor="middle" fill="rgba(244,245,247,.6)" font-family="Geist Mono" font-size="11" id="qs${i}">alive</text>
     </g>`).join('')}
-    <rect x="${G.x - 110}" y="${G.y - 46}" width="220" height="92" rx="22" fill="#eee7da"/>
-    <text x="${G.x}" y="${G.y - 12}" text-anchor="middle" fill="#121211" font-family="JetBrains Mono" font-size="13" font-weight="600">guard</text>
-    <text x="${G.x}" y="${G.y + 18}" text-anchor="middle" fill="#121211" font-family="Instrument Serif" font-size="28" id="qVerdict">Allow · 3/3</text>`;
+    <rect x="${G.x - 110}" y="${G.y - 46}" width="220" height="92" rx="22" fill="#f4f5f7"/>
+    <text x="${G.x}" y="${G.y - 12}" text-anchor="middle" fill="#14171c" font-family="Geist Mono" font-size="13" font-weight="600">sentra</text>
+    <text x="${G.x}" y="${G.y + 20}" text-anchor="middle" fill="#14171c" font-family="Archivo" font-weight="800" font-stretch="125%" font-size="26" id="qVerdict">Allow · 3/3</text>`;
   const len = NODES.map((_, i) => $('ln' + i).getTotalLength());
   NODES.forEach((_, i) => {
     const g = $('qn' + i);
@@ -193,7 +204,7 @@
     const alive = silent.filter((x) => !x).length;
     const v = $('qVerdict');
     v.textContent = `${res.verdict} · ${alive}/3`;
-    v.setAttribute('fill', res.verdict === 'Block' ? '#d6402f' : '#121211');
+    v.setAttribute('fill', res.verdict === 'Block' ? '#c0261a' : '#14171c');
   }
   paint();
   (function pulses(now) {
@@ -207,25 +218,22 @@
     if (state.some((s) => s.s === 'grace')) paint();
     requestAnimationFrame(pulses);
   })(0);
-  const mq = matchMedia('(max-width: 860px)');
-  const layout = () => { $('sentWrap').style.gridTemplateColumns = mq.matches ? '1fr' : '1fr 1.1fr'; };
-  mq.addEventListener('change', layout); layout();
 
   /* ───────── copycat ───────── */
   const CARDS = [
-    { ad: '0x19d4…3017', real: true },
+    { ad: '0xd060…9EEC', real: true },
     { ad: '0x0E80…58bF', real: false },
   ];
   if (Math.random() > 0.5) CARDS.reverse();
   $('copycat').innerHTML = CARDS.map((c, i) => `
-    <div class="cc-card" data-i="${i}" tabindex="0" role="button" aria-label="Scan token ${i + 1}">
+    <div class="cc-card" data-i="${i}" tabindex="0" role="button" aria-label="Scan NVDA at ${c.ad}">
       <div class="scan"></div>
       <div style="display:flex;justify-content:space-between;align-items:center">
         <span class="eyebrow">Stock token</span>
-        <svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#121211"/><text x="20" y="25" text-anchor="middle" fill="#d4ff3a" font-family="JetBrains Mono" font-size="12" font-weight="700">NV</text></svg>
+        <span class="pill">ERC-20 · 18 dp</span>
       </div>
       <div class="tk" style="margin-top:20px">NVDA</div>
-      <p class="mono" style="font-size:13px;color:var(--muted);margin:6px 0 0">NVIDIA · 18 decimals · ${c.ad}</p>
+      <p class="mono" style="font-size:13px;color:var(--muted);margin:6px 0 0">NVIDIA · ${c.ad}</p>
       <div class="res"><span class="pill">Tap to scan</span></div>
     </div>`).join('');
   document.querySelectorAll('.cc-card').forEach((el) => {
@@ -236,7 +244,7 @@
       setTimeout(() => {
         const res = S.check({ session: S.session().id, registered: c.real });
         el.querySelector('.res').innerHTML = c.real
-          ? `<span class="pill allow">In registry</span> <span class="mono" style="font-size:12px;margin-left:8px">normal rules apply · now: ${res.verdict}</span>`
+          ? `<span class="pill allow">In registry</span> <span class="mono" style="font-size:12px;margin-left:8px">official contract · normal rules apply · now: ${res.verdict}</span>`
           : `<span class="pill block">Block · UNKNOWN_TOKEN</span> <span class="mono" style="font-size:12px;margin-left:8px">bits 1</span>`;
       }, 900);
     };
