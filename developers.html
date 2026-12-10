@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Developers · Sentra</title>
+  <meta name="description" content="Integrate Sentra in one view call. Solidity, Uniswap V3 and v4, keeper API, and every reason bit.">
+  <meta name="theme-color" content="#eee7da">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <style>
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 44px; }
+    .fact { border-top: 1px solid var(--ink); padding-top: 14px; }
+    .fact b { display: block; font: 400 clamp(34px, 4vw, 54px)/1 var(--serif); }
+    .fact small { font: 500 11px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .dev-grid > * { min-width: 0; } .dev-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: start; }
+    .copy-btn { position: absolute; top: 12px; right: 12px; border: 0; border-radius: 999px; padding: 7px 12px; font: 500 12px/1 var(--mono); background: rgba(238,231,218,.12); color: var(--paper); }
+    @media (max-width: 960px) { .facts { grid-template-columns: repeat(2, 1fr); } .dev-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+
+<body data-page="developers">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Developers</p>
+      <h1 class="display">One view call.<br><em>Thirteen reasons.</em></h1>
+      <p class="lede">Ask before you price, lend, swap or liquidate. Branch on the verdict, or read the bits and write your own policy.</p>
+      <div class="facts">
+        <div class="fact"><b>1</b><small>view call per check</small></div>
+        <div class="fact"><b>13</b><small>reason bits, hard and soft</small></div>
+        <div class="fact"><b>2/3</b><small>sentinel quorum</small></div>
+        <div class="fact"><b>46630</b><small>Robinhood Chain testnet</small></div>
+      </div>
+    </div>
+  </header>
+
+  <section style="padding-bottom:100px">
+    <div class="wrap dev-grid">
+      <div>
+        <div class="tabs" role="tablist" id="codeTabs"></div>
+        <div style="position:relative">
+          <pre class="code" id="codeBox" style="min-height:420px"></pre>
+          <button class="copy-btn" id="copyBtn">Copy</button>
+        </div>
+        <p class="mono" style="font-size:12px;color:var(--muted);margin-top:12px">Snippets are simplified for reading. The full interfaces, tests and deploy scripts are in the <a href="https://github.com/Evoxravenlaude/Stock-Hours-Guard" target="_blank" rel="noopener">repo ↗</a>.</p>
+      </div>
+      <div class="panel" style="position:sticky;top:96px">
+        <h4>Bit calculator</h4>
+        <p style="margin:0;color:var(--muted);font-size:14px">Type a <span class="mono">reasons</span> value, or tap rows to build one.</p>
+        <div class="decoder">
+          <input id="bitsIn" inputmode="numeric" value="68" aria-label="Reasons value">
+          <span class="pill" id="bitsVerdict">Block</span>
+          <span class="mono" id="bitsHex" style="font-size:13px;color:var(--muted)">0x44</span>
+        </div>
+        <table class="reftable">
+          <thead><tr><th>Bit</th><th>Name</th><th>Kind</th></tr></thead>
+          <tbody id="bitRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pad-y dark">
+    <div class="wrap">
+      <p class="eyebrow">Ship checklist</p>
+      <h2 class="display reveal" style="margin:16px 0 46px">Before you<br><em>go to mainnet.</em></h2>
+      <div class="grid-3">
+        <article class="card reveal"><span class="pill">01</span><h3>Pick your Warn policy</h3><p>Closed markets and pending splits warn. Decide per action: cap size, widen spreads, or wait for the open.</p></article>
+        <article class="card reveal"><span class="pill">02</span><h3>Set your deviation</h3><p>Pass the <span class="mono">maxDeviationBps</span> your product can live with. Liquidations usually want it tighter than swaps.</p></article>
+        <article class="card reveal"><span class="pill">03</span><h3>Geofence your front end</h3><p>Stock tokens are not offered to US persons and are restricted in some regions. Sentra checks markets, not people.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/js/engine.js"></script>
+  <script src="/assets/js/common.js"></script>
+  <script src="/assets/js/developers.js"></script>
+</body>
+
+</html>
