@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How it works · Sentra</title>
+  <meta name="description" content="Scrub through a weekend and watch Sentra's verdict change. Six sources, three sentinels, one call.">
+  <meta name="theme-color" content="#eee7da">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+
+<body data-page="how">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h1 class="display">Friday 4:00 PM<br><em>to Monday 9:30 AM.</em></h1>
+      <p class="lede">Drag through one weekend. The reference price freezes, the AMM wanders, and Sentra's answer changes with every hour.</p>
+    </div>
+  </header>
+
+  <!-- weekend scrubber -->
+  <section>
+    <div class="wrap">
+      <div class="scrub" data-nav-dark>
+        <div class="scrub-top">
+          <div>
+            <p class="eyebrow" style="color:rgba(238,231,218,.55)" id="scrubWhen">…</p>
+            <p style="margin:10px 0 0;font:400 clamp(26px,3vw,40px)/1.1 var(--serif)" id="scrubSay">…</p>
+          </div>
+          <div style="text-align:right">
+            <span class="verdict-stamp allow" id="scrubStamp" style="font-size:clamp(22px,3vw,38px)">ALLOW</span>
+            <p class="mono" id="scrubBits" style="font-size:12px;margin:14px 0 0;color:rgba(238,231,218,.6)">bits 0</p>
+          </div>
+        </div>
+        <canvas id="scrubCanvas" aria-hidden="true"></canvas>
+        <div class="scrub-ctl">
+          <input type="range" id="scrubRange" min="0" max="1000" value="0" aria-label="Time through the weekend">
+          <div class="ticks"><span>Fri 3:30 PM</span><span>Fri 8 PM</span><span>Sat</span><span>Sun 8 PM</span><span>Mon 9:30 AM</span></div>
+          <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+            <button class="btn acid" id="scrubPlay" style="padding:12px 20px">▶ Play the weekend</button>
+            <span class="mono" style="font-size:12px;color:rgba(238,231,218,.5);align-self:center">Prices are illustrative. Sessions and bits come from the real calendar and contract rules.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- sources -->
+  <section class="pad-y">
+    <div class="wrap">
+      <p class="eyebrow">Where the answer comes from</p>
+      <h2 class="display reveal" style="margin:16px 0 46px">Six questions,<br><em>asked every call.</em></h2>
+      <div class="grid-3" id="sources"></div>
+    </div>
+  </section>
+
+  <!-- sentinels -->
+  <section class="pad-y dark">
+    <div class="wrap" style="display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center" id="sentWrap">
+      <div>
+        <p class="eyebrow">Watching the watchers</p>
+        <h2 class="display reveal" style="margin:16px 0 22px">Three sentinels.<br><em>Two must agree.</em></h2>
+        <p class="lede">The guard can't trust a sequencer feed that doesn't exist on this chain, so it runs its own. Three heartbeats on three different hosts. Silence one and nothing trips. Silence two and every check returns <span class="mono">SEQUENCER_DOWN</span>. A sentinel that comes back waits out a 30-minute grace before it counts again.</p>
+        <p class="mono" style="font-size:13px;color:rgba(238,231,218,.6);margin-top:20px">Tap a sentinel to silence or revive it.</p>
+      </div>
+      <div>
+        <svg id="quorum" viewBox="0 0 520 420" style="width:100%;height:auto" role="img" aria-label="Sentinel quorum diagram"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- copycat -->
+  <section class="pad-y">
+    <div class="wrap">
+      <p class="eyebrow">Spot the fake</p>
+      <h2 class="display reveal" style="margin:16px 0 18px">Same name.<br><em>Same ticker. Wrong address.</em></h2>
+      <p class="lede" style="margin-bottom:40px">Anyone can deploy a token called NVDA. Sentra only answers for addresses in its registry. Tap a card to scan it.</p>
+      <div class="copycat" id="copycat"></div>
+    </div>
+  </section>
+
+  <!-- verdict semantics -->
+  <section class="pad-y" style="padding-top:0">
+    <div class="wrap">
+      <div class="grid-3">
+        <article class="card reveal"><span class="pill allow">Allow</span><h3>No reasons set</h3><p>Bits are zero. The market is open, the feed is fresh and the quote sits on the reference.</p></article>
+        <article class="card reveal"><span class="pill warn">Warn</span><h3>Soft reasons only</h3><p>Closed, extended hours, a pending split or a stale status. You decide what Warn means: smaller size, wider spread, or wait.</p></article>
+        <article class="card reveal"><span class="pill block">Block</span><h3>Any hard reason</h3><p>Halt, stale or invalid feed, paused oracle, off-reference quote, lost quorum or an unknown token. Guarded contracts revert.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/js/engine.js"></script>
+  <script src="/assets/js/common.js"></script>
+  <script src="/assets/js/how.js"></script>
+</body>
+
+</html>
