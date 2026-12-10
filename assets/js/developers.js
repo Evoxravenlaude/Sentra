@@ -58,12 +58,23 @@ const [verdict, reasons] = await client.readContract({
   address: SENTRA_ADDRESS,
   abi: sentraAbi,
   functionName: 'check',
-  args: [NVDA_TOKEN, quote, 150n],
+  args: ['0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC', quote, 150n], // NVDA on Robinhood Chain
 });
 
 const VERDICT = ['Allow', 'Warn', 'Block'];
 const names = BITS.filter((b) => reasons & (1n << BigInt(b.bit))).map((b) => b.name);
 console.log(VERDICT[verdict], names); // Block [ 'MARKET_CLOSED', 'FEED_STALE' ]`,
+    'Market API': `// Live state behind this site: GET /api/market?s=NVDA
+// (proxies Robinhood Chain's public pricing API, cached 10 s)
+{
+  "s": "NVDA", "n": "NVIDIA",
+  "a": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+  "b": 127.11, "k": 127.13,          // bid / ask
+  "h": false,                        // trading halt
+  "m": "1.001881931119260730",       // shares per token
+  "ca": null,                        // corporate action in progress
+  "tr": { "regular": true, "extended": true, "overnight": true }
+}`,
     'Keeper JSON': `// The keeper decodes every bit by name
 {
   "token": "NVDA",
@@ -129,4 +140,21 @@ console.log(VERDICT[verdict], names); // Block [ 'MARKET_CLOSED', 'FEED_STALE' ]
   }
   input.addEventListener('input', paint);
   paint();
+
+  // live registry from the market API
+  const M = window.SentraMarket;
+  const mq = matchMedia('(max-width: 900px)');
+  const lay = () => { $('devGrid').style.gridTemplateColumns = mq.matches ? 'minmax(0,1fr)' : 'minmax(0,1.25fr) minmax(0,1fr)'; };
+  mq.addEventListener('change', lay); lay();
+  M.subscribe((d, status) => {
+    const tb = document.querySelector('#regTable tbody');
+    if (!d) { tb.innerHTML = '<tr><td colspan="4" class="mono" style="color:var(--faint)">Live registry unavailable right now. Retrying…</td></tr>'; return; }
+    $('devCount').textContent = d.count;
+    tb.innerHTML = d.tokens.slice(0, 24).map((t) => `<tr>
+      <td><div style="display:flex;gap:10px;align-items:center"><img src="${M.logo(t.a)}" alt="" width="24" height="24" loading="lazy" decoding="async" style="border-radius:50%;background:var(--sunken)" onerror="this.style.visibility='hidden'"><div><b>${t.s}</b><div style="font-size:12px;color:var(--faint)">${t.n}</div></div></div></td>
+      <td class="addr-cell">${t.a}</td>
+      <td class="mono" style="font-size:12.5px">${t.m ? (+t.m).toFixed(6) : '—'}${t.pm ? ' → ' + (+t.pm).toFixed(6) : ''}</td>
+      <td>${t.ca ? `<span class="pill warn">${t.ca.type.replace(/_/g, ' ')}${t.ca.date ? ' · ' + t.ca.date : ''}</span>` : '<span class="pill">none</span>'}</td></tr>`).join('') +
+      `<tr><td colspan="4" class="mono" style="color:var(--faint);font-size:12px">Showing 24 of ${d.count} by daily volume. Full list: GET /api/market</td></tr>`;
+  }, { interval: 60000 });
 })();
