@@ -1,75 +1,63 @@
-/* Board page: live or time-travel clock, demo events, verdict counts. */
+/* Live board page: every stock token, live state, optional what-if clock, filter, counts. */
 (function () {
   'use strict';
-  const S = window.Sentra;
-  const B = window.SentraBoard;
+  const S = window.Sentra, M = window.SentraMarket;
   const $ = (id) => document.getElementById(id);
+  const board = window.SentraBoard.create($('board'));
 
-  const board = B.create($('board'), B.TOKENS);
-  const events = new Map(); // index → {halt, split, paused, feedH, devPct}
-
-  // moments to time-travel to (ET), all in the week of 7 Dec 2026
+  // A what-if clock moves only the calendar; halts and corporate actions stay as they are right now.
+  const now = new Date();
+  const fri = new Date(now); fri.setUTCDate(now.getUTCDate() + ((5 - now.getUTCDay() + 7) % 7));
+  const at = (dayOffset, h, m) => { const d = new Date(fri); d.setUTCDate(fri.getUTCDate() + dayOffset); d.setUTCHours(h, m, 0, 0); return d; };
+  // ET is UTC-5 in winter, UTC-4 in summer; pick the offset that lands on the right ET wall time
+  const et = (dayOffset, hh, mm) => { for (const off of [5, 4]) { const d = at(dayOffset, hh + off, mm); const t = S.etParts(d); if (t.h === hh % 24 && t.m === mm) return d; } return at(dayOffset, hh + 5, mm); };
   const MOMENTS = [
-    ['live', 'Live', null],
-    ['fri359', 'Fri 3:59 PM', Date.UTC(2026, 11, 11, 20, 59)],
-    ['fri401', 'Fri 4:01 PM', Date.UTC(2026, 11, 11, 21, 1)],
-    ['sat', 'Sat noon', Date.UTC(2026, 11, 12, 17, 0)],
-    ['sun', 'Sun 8:01 PM', Date.UTC(2026, 11, 14, 1, 1)],
-    ['mon', 'Mon 9:31 AM', Date.UTC(2026, 11, 14, 14, 31)],
-    ['xmas', 'Christmas Day', Date.UTC(2026, 11, 25, 15, 0)],
+    ['live', 'Now', null],
+    ['fri359', 'Fri 3:59 PM', () => et(0, 15, 59)],
+    ['fri401', 'Fri 4:01 PM', () => et(0, 16, 1)],
+    ['sat', 'Sat noon', () => et(1, 12, 0)],
+    ['sun', 'Sun 8:01 PM', () => et(2, 20, 1)],
+    ['mon', 'Mon 9:31 AM', () => et(3, 9, 31)],
   ];
-  let moment = 'live';
+  let moment = 'live', query = '', showAll = false;
   const seg = $('timeSeg');
   MOMENTS.forEach(([id, label]) => {
     const b = document.createElement('button');
     b.textContent = label; b.dataset.id = id;
     b.setAttribute('aria-pressed', id === moment);
-    b.onclick = () => { moment = id; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); refresh(); };
+    b.onclick = () => { moment = id; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); render(); };
     seg.append(b);
   });
+  $('boardSearch').addEventListener('input', (e) => { query = e.target.value.trim().toUpperCase(); render(); });
+  $('moreBtn').addEventListener('click', () => { showAll = !showAll; $('moreBtn').querySelector('span').textContent = showAll ? 'Show top 20' : 'Show all tokens'; render(); });
+  const mq = matchMedia('(max-width: 760px)');
+  const lay = () => { $('boardTools').style.gridTemplateColumns = mq.matches ? 'minmax(0,1fr)' : 'minmax(0,1.3fr) minmax(0,1fr)'; };
+  mq.addEventListener('change', lay); lay();
 
-  const sel = $('evToken');
-  B.TOKENS.forEach((t, i) => { if (!t.fake) sel.add(new Option(t.tk, i)); });
-  const EVENTS = [
-    ['Halt', { halt: true }], ['Split pending', { split: true }], ['Pause oracle', { paused: true }],
-    ['Quote −4%', { devPct: -4 }], ['Clear', null],
-  ];
-  EVENTS.forEach(([label, ev]) => {
-    const b = document.createElement('button');
-    b.textContent = label;
-    b.onclick = () => {
-      const i = +sel.value;
-      if (!ev) events.delete(i); else events.set(i, Object.assign({}, events.get(i), ev));
-      refresh();
-    };
-    $('evBtns').append(b);
-  });
-
-  function closedHours(date) {
-    // hours since the market last left a live session (cap the search at 4 days)
-    if (S.session(date).id !== 'Closed') return 0;
-    for (let m = 1; m < 60 * 24 * 4; m += 15) {
-      if (S.session(new Date(date.getTime() - m * 60000)).id !== 'Closed') return m / 60;
-    }
-    return 96;
-  }
-
-  function refresh() {
-    const at = moment === 'live' ? new Date() : new Date(MOMENTS.find((m) => m[0] === moment)[2]);
-    const s = S.session(at);
-    const feedH = closedHours(at);
-    const t = s.t;
+  function render() {
+    const d = M.data;
+    const when = moment === 'live' ? new Date() : MOMENTS.find((m) => m[0] === moment)[2]();
+    const s = S.session(when), t = s.t;
     const h12 = ((t.h + 11) % 12) + 1;
-    $('clockNote').textContent = `${moment === 'live' ? 'Now' : 'Showing'}: ${t.weekday} ${t.ymd} ${h12}:${String(t.m).padStart(2, '0')} ${t.h < 12 ? 'AM' : 'PM'} ET · ${s.label} · ${s.reason}${feedH ? ` · feed ${feedH.toFixed(1)} h old` : ''}`;
-    const counts = { Allow: 0, Warn: 0, Block: 0 };
-    board.update((tk) => {
-      const i = B.TOKENS.indexOf(tk);
-      const cond = Object.assign({ session: s.id, sessionLabel: s.label, feedH, registered: !tk.fake }, events.get(i) || {});
-      counts[S.check(cond).verdict]++;
-      return cond;
-    });
-    $('cAllow').textContent = counts.Allow; $('cWarn').textContent = counts.Warn; $('cBlock').textContent = counts.Block;
+    const feedH = S.closedHours(when);
+    $('clockNote').textContent = `${moment === 'live' ? 'Now' : 'What if it were'}: ${t.weekday} ${h12}:${String(t.m).padStart(2, '0')} ${t.h < 12 ? 'AM' : 'PM'} ET · ${s.label} · ${s.reason}${feedH ? ` · feed quiet ${feedH.toFixed(1)} h` : ''}${moment === 'live' ? '' : ' · halts and corporate actions shown as they are now'}`;
+    if (!d) return;
+    let list = d.tokens;
+    if (query) list = list.filter((x) => x.s.includes(query) || (x.n || '').toUpperCase().includes(query));
+    if (!showAll && !query) list = list.slice(0, 20);
+    const counts = board.render(list, (tok) => Object.assign(S.fromMarket(tok, when), moment === 'live' ? {} : { statusStale: false }));
+    // counts cover every token, not just the rows on screen
+    const all = { Allow: 0, Warn: 0, Block: 0 };
+    d.tokens.forEach((tok) => { all[S.check(Object.assign(S.fromMarket(tok, when), moment === 'live' ? {} : { statusStale: false })).verdict]++; });
+    $('cAllow').textContent = all.Allow; $('cWarn').textContent = all.Warn; $('cBlock').textContent = all.Block;
+    $('boardSource').textContent = `${list.length} of ${d.count} stock tokens shown · live from Robinhood Chain's pricing API · updated ${new Date(d.receivedAt).toLocaleTimeString()}`;
+    void counts;
   }
-  refresh();
-  setInterval(() => { if (moment === 'live') refresh(); }, 15000);
+
+  M.subscribe((d, status, err) => {
+    if (!d) { $('boardSource').textContent = 'Live feed unavailable right now (' + (err || status) + '). Retrying every 30 s.'; return; }
+    render();
+  }, { interval: 30000 });
+  render();
+  setInterval(() => { if (moment === 'live') render(); }, 60000);
 })();
