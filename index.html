@@ -1,200 +1,195 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette="slate" data-theme="dark">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sentra · One call before you touch a stock token</title>
-  <meta name="description" content="Sentra tells any contract whether a stock token's market is open, halted, mid-split, stale or fake. Allow, Warn or Block, with reason bits. Live on Robinhood Chain testnet.">
-  <meta name="theme-color" content="#eee7da">
-  <meta property="og:title" content="Sentra">
-  <meta property="og:description" content="The chain never sleeps. The NYSE does. One view call returns Allow, Warn or Block.">
+  <meta name="description" content="Live market status for stock tokens. Sentra tells any contract whether the market is open, the stock is halted, a corporate action is pending, the feed is stale or the token is fake.">
+  <meta name="theme-color" content="#14171c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sentra · One call before you touch a stock token">
+  <meta property="og:description" content="Live market status for stock tokens. Sentra tells any contract whether the market is open, the stock is halted, a corporate action is pending, the feed is stale or the token is fake.">
   <meta property="og:image" content="/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <script>!function(){var d=document.documentElement,p='slate',t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.palette=p||'slate';d.dataset.theme=t}()</script>
+  <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/archivo-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdn.robinhood.com">
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70" imagesrcset="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=2200&q=70 2200w" imagesizes="62vw">
+  <link rel="stylesheet" href="/assets/css/themes.css">
   <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 
 <body data-page="home">
+<main id="main">
 
-  <!-- 1 · before / after hero -->
-  <section class="ba-hero" id="hero" aria-label="Before and after Sentra">
-    <div class="ba-side ba-before">
-      <span class="ba-tag">What your contract sees</span>
-      <svg class="ba-chart sketch" id="chartBefore" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true"></svg>
-    </div>
-    <div class="ba-side ba-after" data-nav-dark>
-      <span class="ba-tag">What Sentra sees</span>
-      <div class="ba-after-copy">
-        <p class="eyebrow">guard.check(NVDA, quote, 150)</p>
-        <div style="margin-top:14px"><span class="verdict-stamp block" id="heroStamp">BLOCK</span></div>
-        <p class="mono" style="font-size:12px;margin-top:16px;color:rgba(238,231,218,.6)">MARKET_CLOSED · FEED_STALE · bits 68</p>
+  <section class="hero" aria-label="Live price and verdict">
+    <img class="hero-photo" src="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=2200&q=70 2200w" sizes="62vw" alt="The New York Stock Exchange facade with American flags" width="1600" height="1067" decoding="async" fetchpriority="high" loading="eager" data-credit="Aditya Vyas" >
+    <div class="wrap">
+      <p class="eyebrow">Market status for stock tokens</p>
+      <h1 class="wide xl" style="margin-top:16px">First a price.</h1>
+
+      <div class="live-card" id="liveCard">
+        <div class="live-top">
+          <div class="tickers" id="tickers" role="group" aria-label="Choose a stock token"></div>
+          <div class="quote">
+            <span class="px" id="px">—</span>
+            <span class="meta" id="pxMeta">connecting…</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="liveChart" aria-label="Live mid price for the selected stock token" role="img"></canvas>
+          <div class="chart-empty" id="chartEmpty">Connecting to the live feed…</div>
+        </div>
+        <div class="live-foot">
+          <span id="liveStatus"><span class="pill"><span class="live-dot"></span>Live</span></span>
+          <span>Source: <b>Robinhood Chain pricing API</b> · bid/ask mid · refreshes every 15 s</span>
+        </div>
       </div>
-      <svg class="ba-chart" id="chartAfter" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true"></svg>
-    </div>
 
-    <div class="ba-copy" id="heroCopy" style="mix-blend-mode:difference;color:#eee7da">
-      <p class="eyebrow" style="color:inherit;opacity:.7">Sentra · market status for stock tokens</p>
-      <h1 class="display" style="margin-top:18px">First a price.<br><em>Then a verdict.</em></h1>
-    </div>
-
-    <div class="ba-handle" id="baHandle"><button class="ba-knob" id="baKnob" aria-label="Drag to compare">⟷</button></div>
-
-    <div class="ba-foot">
-      <p class="lede" style="margin:0;max-width:30em;mix-blend-mode:difference;color:#eee7da">Stock tokens trade 24/7. Their markets don't. Sentra tells your contract when the price it's reading has gone quiet, before it pays out.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn acid" data-venom href="/playground">Run a check <span class="arrow">→</span></a>
-        <a class="btn ghost" href="/how" style="color:#eee7da;mix-blend-mode:difference">How it works</a>
+      <div class="line2">
+        <h2 class="thin xl">Then a verdict.</h2>
+        <span class="stamp allow" id="heroStamp" aria-live="polite">…</span>
+      </div>
+      <p class="hero-reasons" id="heroReasons">Reading market hours, halts and corporate actions…</p>
+      <div class="hero-cta">
+        <a class="btn accent" href="/playground"><span>Run a check <span class="arrow">→</span></span></a>
+        <a class="btn ghost" href="/developers"><span>Read the docs</span></a>
       </div>
     </div>
   </section>
 
-  <!-- 2 · marquee -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track" id="marquee"></div>
-  </div>
+  <div class="tape" aria-label="Live stock token quotes"><div class="tape-track" id="tape"><span>Loading live quotes…</span></div></div>
 
-  <!-- 3 · two clocks -->
-  <section class="pad-y">
+  <section class="pad-y cv">
     <div class="wrap">
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px">
-        <h2 class="display reveal">Two clocks.<br><em>One of them sleeps.</em></h2>
-        <p class="lede reveal" style="margin:0;max-width:26em">The NYSE rings a bell at 9:30 and again at 4:00. The chain never hears either. Everything Sentra does starts with that gap.</p>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Two clocks</p>
+          <h2 class="wide lg reveal" style="margin-top:14px">One of them sleeps.</h2>
+        </div>
+        <p class="lede reveal">The NYSE opens at 9:30 and closes at 4:00. The chain runs every hour of every day. Sentra exists because of that gap.</p>
       </div>
       <div class="clocks reveal">
         <div class="clock" id="nyseClock">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="eyebrow">NYSE · New York</span>
-            <span class="pill" id="nysePill">…</span>
-          </div>
-          <div>
-            <div class="time" id="nyseTime">--:--</div>
-            <div class="sub" id="nyseSub" style="margin-top:12px">…</div>
-          </div>
+          <img class="bg" src="https://images.unsplash.com/photo-1631216166880-9e9b51577962?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1631216166880-9e9b51577962?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1631216166880-9e9b51577962?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1631216166880-9e9b51577962?auto=format&fit=crop&w=1200&q=70 1200w" sizes="(max-width:760px) 100vw, 50vw" alt="Columns of the New York Stock Exchange" width="1600" height="1067" decoding="async" loading="lazy" data-credit="Tomas Eidsvold" >
+          <div class="row"><span class="eyebrow">NYSE · New York</span><span class="pill" id="nysePill">…</span></div>
+          <div><div class="time" id="nyseTime">--:--:--</div><div class="sub" id="nyseSub">…</div></div>
         </div>
         <div class="clock chain">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="eyebrow">The chain</span>
-            <span class="pill allow">Always open</span>
-          </div>
-          <div>
-            <div class="blocks" id="blockNo">#0</div>
-            <div class="sub" style="margin-top:12px;color:rgba(238,231,218,.55)">Blocks keep landing. Prices keep getting read. Illustrative counter.</div>
-          </div>
+          <img class="bg" src="https://images.unsplash.com/photo-1580106815433-a5b1d1d53d85?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1580106815433-a5b1d1d53d85?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1580106815433-a5b1d1d53d85?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1580106815433-a5b1d1d53d85?auto=format&fit=crop&w=1200&q=70 1200w" sizes="(max-width:760px) 100vw, 50vw" alt="A lit data-centre corridor" width="1600" height="1067" decoding="async" loading="lazy" data-credit="Paul Hanaoka" >
+          <div class="row"><span class="eyebrow" style="color:inherit;opacity:.7">The chain</span><span class="pill accent">Always open</span></div>
+          <div><div class="time" id="chainTime">--:--:--</div><div class="sub">Blocks keep landing. Contracts keep reading the last price they saw.</div></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4 · liquid distortion -->
-  <section class="liquid" id="liquid" data-nav-dark>
-    <div class="liquid-stage">
-      <svg width="0" height="0" style="position:absolute">
-        <filter id="melt" x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence id="meltTurb" type="fractalNoise" baseFrequency="0.004 0.012" numOctaves="2" seed="3" result="t" />
-          <feDisplacementMap id="meltMap" in="SourceGraphic" in2="t" scale="0" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <filter id="form" x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence id="formTurb" type="fractalNoise" baseFrequency="0.006 0.016" numOctaves="2" seed="9" result="t" />
-          <feDisplacementMap id="formMap" in="SourceGraphic" in2="t" scale="0" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-      <div class="liquid-art" id="liquidArt" style="filter:url(#melt)">
-        <canvas id="bellCanvas" style="width:100%;height:100%"></canvas>
+  <section class="bell" id="bell" aria-label="The closing bell">
+    <div class="bell-stage" id="bellStage">
+      <img class="bell-photo day" src="https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=2200&q=70 2200w" sizes="100vw" alt="Manhattan at dusk" width="1600" height="1067" decoding="async" loading="lazy" data-credit="Timo Wagner" >
+      <img class="bell-photo night" src="https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=2200&q=70 2200w" sizes="100vw" alt="The New York skyline lit up at night" width="1600" height="1067" decoding="async" loading="lazy" data-credit="María Pelaez" >
+      <div class="bell-shade"></div>
+      <div class="rings" aria-hidden="true"><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i></div>
+      <div class="bell-center">
+        <div class="bell-time" id="bellTime">3:59:50</div>
+        <div class="bell-label">Friday · closing bell · NYSE</div>
       </div>
-      <div class="liquid-next" id="liquidNext" style="filter:url(#form)">
-        <div>
-          <p class="eyebrow">Friday · 4:00:01 PM ET</p>
-          <h2 class="display" style="margin-top:18px">The bell rings.<br><em>Your vault keeps paying out.</em></h2>
-          <p class="lede">The reference price freezes. AMM prices drift. Lending markets, vaults and liquidation bots keep reading the last number they saw, all weekend.</p>
-        </div>
+      <div class="bell-copy" id="bellCopy">
+        <h2 class="wide lg">The bell rings.</h2>
+        <p class="lede">The reference price stops moving. Pool prices drift. Lending markets, vaults and liquidation bots keep reading the last number they saw, all weekend.</p>
       </div>
+      <a class="credit" href="https://unsplash.com/photos/G2M5YBsZaE4?utm_source=sentra&utm_medium=referral" target="_blank" rel="noopener">Photo: María Pelaez / Unsplash</a>
     </div>
   </section>
 
-  <!-- 5 · exploded view -->
   <section class="explode" id="explode">
     <div class="explode-stage">
       <div class="explode-copy">
-        <p class="eyebrow">Inside one call</p>
-        <h2 class="display">Six sources.<br><em>One answer.</em></h2>
-        <p class="lede">Scroll to take <span class="mono" style="font-size:.9em">check()</span> apart. Every layer is something a contract can't see on its own.</p>
+        <p class="eyebrow">Inside one call · live readings</p>
+        <h2 class="wide lg">Six sources.</h2>
+        <p class="thin lg" style="margin:6px 0 20px">One answer.</p>
+        <p class="lede">Scroll to take <span class="mono">check()</span> apart. Each layer shows what it reads right now.</p>
         <div class="progress-rail" id="explodeRail"></div>
       </div>
       <div class="explode-scene">
         <div class="stack" id="stack"></div>
         <div class="callouts" id="callouts"></div>
-        <div class="explode-verdict" id="explodeVerdict"><span class="verdict-stamp allow">ALLOW · 0</span></div>
+        <div class="explode-verdict" id="explodeVerdict"><span class="stamp allow" id="explodeStamp">ALLOW</span></div>
       </div>
     </div>
   </section>
 
-  <!-- 6 · scenarios -->
-  <section class="pad-y dark">
+  <section class="pad-y cv">
     <div class="wrap">
-      <p class="eyebrow">What it catches</p>
-      <h2 class="display reveal" style="margin:16px 0 50px">Eight ways a price lies.</h2>
-      <div class="grid-3" id="scenarios"></div>
-      <p class="mono" style="font-size:12px;color:rgba(238,231,218,.45);margin-top:26px">Bit values are what the contract returned for each scenario on Robinhood Chain testnet. Tap a card to replay it in the playground.</p>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">What it catches</p>
+          <h2 class="wide lg reveal" style="margin-top:14px">Eight ways a price lies.</h2>
+        </div>
+        <p class="lede reveal" id="liveCatch">Tap any case to replay it in the playground.</p>
+      </div>
+      <div class="grid-4" id="scenarios"></div>
     </div>
   </section>
 
-  <!-- 7 · board teaser -->
-  <section class="pad-y">
+  <section class="cv" style="padding-bottom:clamp(72px,11vw,150px)">
     <div class="wrap">
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:36px">
-        <h2 class="display reveal">Every token.<br><em>Every status.</em></h2>
-        <a class="btn" href="/board">Open the full board <span class="arrow">→</span></a>
+      <div class="photo-band reveal">
+        <img class="" src="https://images.unsplash.com/photo-1766353846590-a256c22544bd?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1766353846590-a256c22544bd?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1766353846590-a256c22544bd?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1766353846590-a256c22544bd?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1766353846590-a256c22544bd?auto=format&fit=crop&w=2000&q=70 2000w" sizes="(max-width:1280px) 100vw, 1280px" alt="A person crossing an empty city street at night" width="1600" height="1067" decoding="async" loading="lazy" data-credit="selcuk sarikoz" >
+        <div class="inner">
+          <p class="eyebrow" style="color:rgba(244,245,247,.7)">Saturday · 2:14 AM ET</p>
+          <h2 class="wide lg" style="margin-top:12px">The chain is busy.<br>The market is not.</h2>
+          <p class="lede">Stock tokens trade around the clock. The stocks behind them don't. Sentra tells your contract which hours it's in before it moves money.</p>
+        </div>
+        <a class="credit" href="https://unsplash.com/photos/fMVebeiG6WY?utm_source=sentra&utm_medium=referral" target="_blank" rel="noopener">Photo: selcuk sarikoz / Unsplash</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cv" style="padding-bottom:clamp(72px,11vw,150px)">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Live board</p>
+          <h2 class="wide lg reveal" style="margin-top:14px">Every token. Every status.</h2>
+        </div>
+        <a class="btn" href="/board"><span>Open the live board <span class="arrow">→</span></span></a>
       </div>
       <div class="board reveal" id="miniBoard"></div>
     </div>
   </section>
 
-  <!-- 8 · integrations -->
-  <section class="pad-y" style="padding-top:0">
+  <section class="cv" style="padding-bottom:clamp(72px,11vw,150px)">
     <div class="wrap">
-      <p class="eyebrow">Drop it in where money moves</p>
-      <h2 class="display reveal" style="margin:16px 0 46px">Wrap it. Hook it.<br><em>Or just call it.</em></h2>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Drop it in where money moves</p>
+          <h2 class="wide lg reveal" style="margin-top:14px">Wrap it. Hook it.</h2>
+          <p class="thin lg reveal" style="margin-top:6px">Or just call it.</p>
+        </div>
+      </div>
       <div class="grid-3">
-        <article class="card reveal">
-          <span class="pill">Solidity</span>
-          <h3>One view call</h3>
-          <p>Any contract asks <span class="mono">check(token, quote, maxBps)</span> and branches on Allow, Warn or Block.</p>
-        </article>
-        <article class="card reveal">
-          <span class="pill">Uniswap V3</span>
-          <h3>Guarded router</h3>
-          <p>Wraps the live V3 router. Swaps go through in regular hours and revert on a halt or an off-reference quote.</p>
-        </article>
-        <article class="card reveal">
-          <span class="pill">Uniswap v4</span>
-          <h3>Hook</h3>
-          <p>Blocks inside <span class="mono">beforeSwap</span>, so a pool can't trade a halted or copycat stock token.</p>
-        </article>
-        <article class="card reveal">
-          <span class="pill">Vaults</span>
-          <h3>Guarded vault</h3>
-          <p>Withdrawals priced off a frozen feed revert with <span class="mono">GuardBlocked(reasons)</span>.</p>
-        </article>
-        <article class="card reveal">
-          <span class="pill">Keeper API</span>
-          <h3>Bits by name</h3>
-          <p>The keeper decodes every reason bit, so front ends and bots get plain words, not integers.</p>
-        </article>
-        <article class="card reveal">
-          <span class="pill">Alerts</span>
-          <h3>Telegram pings</h3>
-          <p>Halts, pending splits and lost quorum land in your chat the moment the keeper sees them.</p>
-        </article>
+        <article class="card reveal"><span class="pill">Solidity</span><h3>One view call</h3><p>Any contract asks <span class="mono">check(token, quote, maxBps)</span> and branches on Allow, Warn or Block.</p></article>
+        <article class="card reveal"><span class="pill">Uniswap V3</span><h3>Guarded router</h3><p>Wraps the V3 router. Swaps go through in regular hours and revert on a halt or an off-reference quote.</p></article>
+        <article class="card reveal"><span class="pill">Uniswap v4</span><h3>Hook</h3><p>Blocks inside <span class="mono">beforeSwap</span>, so a pool can't trade a halted or copycat stock token.</p></article>
+        <article class="card reveal"><span class="pill">Vaults</span><h3>Guarded vault</h3><p>Withdrawals priced off a frozen feed revert with <span class="mono">GuardBlocked(reasons)</span>.</p></article>
+        <article class="card reveal"><span class="pill">Keeper API</span><h3>Bits by name</h3><p>The keeper decodes every reason bit, so front ends and bots get plain words, not integers.</p></article>
+        <article class="card reveal"><span class="pill">Alerts</span><h3>Telegram pings</h3><p>Halts, pending splits and lost quorum land in your chat the moment the keeper sees them.</p></article>
       </div>
     </div>
   </section>
 
-  <script src="/assets/js/engine.js"></script>
-  <script src="/assets/js/common.js"></script>
-  <script src="/assets/js/board.js"></script>
-  <script src="/assets/js/home.js"></script>
+</main>
+  <script src="/assets/js/engine.js" defer></script>
+  <script src="/assets/js/common.js" defer></script>
+  <script src="/assets/js/board.js" defer></script>
+  <script src="/assets/js/chart.js" defer></script>
+  <script src="/assets/js/home.js" defer></script>
 </body>
 
 </html>
