@@ -73,6 +73,7 @@
       if ((cond.feedH || 0) > LIMITS.maxFeedHours) r |= 1 << 6;
       if (Math.abs(cond.devPct || 0) * 100 > LIMITS.maxDeviationBps) r |= 1 << 8;
       if ((cond.silent || []).filter(Boolean).length >= LIMITS.quorum) r |= 1 << 9;
+      if (cond.statusStale) r |= 1 << 10;
       if (cond.closingOnly) r |= 1 << 11;
       if (cond.paused) r |= 1 << 12;
     }
@@ -98,5 +99,36 @@
     deviation: { session: 'Regular', devPct: -6 },
   };
 
-  global.Sentra = { BITS, LIMITS, PRESETS, session, etParts, check, decode, HOLIDAYS };
+  // Hours since the market last left a live session. Stock-token price feeds update 24/5,
+  // so a closed market means the reference price has stopped moving.
+  function closedHours(date) {
+    date = date || new Date();
+    if (session(date).id !== 'Closed') return 0;
+    for (let m = 15; m < 60 * 24 * 5; m += 15) {
+      if (session(new Date(date.getTime() - m * 60000)).id !== 'Closed') return m / 60;
+    }
+    return 120;
+  }
+
+  /* Conditions for one token from the live market payload (/api/market).
+     Halts, corporate actions, multipliers and asset status are real; feed age follows the calendar.
+     Quote deviation, oracle pauses and sentinel quorum are on-chain reads the contract does itself. */
+  function fromMarket(tok, now) {
+    now = now || new Date();
+    const s = session(now);
+    const age = tok.t ? (now - new Date(tok.t)) / 60000 : Infinity;
+    return {
+      registered: true,
+      inactive: tok.on === false,
+      session: s.id,
+      sessionLabel: s.label,
+      halt: !!tok.h,
+      split: !!(tok.pm || tok.ca),
+      feedH: closedHours(now),
+      statusStale: s.id !== 'Closed' && age > 10,
+      quoteAgeMin: age,
+    };
+  }
+
+  global.Sentra = { BITS, LIMITS, PRESETS, session, etParts, check, decode, HOLIDAYS, closedHours, fromMarket };
 })(window);

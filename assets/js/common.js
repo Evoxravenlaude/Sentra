@@ -1,20 +1,41 @@
-/* Sentra · shared chrome and effects: nav, footer, live session pill, venom buttons,
-   liquid page transitions, reveal-on-scroll. */
+/* Sentra · shared chrome: nav with theme picker, footer, magnetic buttons, reveal-on-scroll, live market store. */
 (function () {
   'use strict';
-  const S = window.Sentra;
-  const REPO = 'https://github.com/Evoxravenlaude/Stock-Hours-Guard';
+  const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const page = document.body.dataset.page || 'home';
+  const CONFIG = window.SENTRA_CONFIG || {};
+  const REPO = CONFIG.repo || 'https://github.com/Evoxravenlaude/Stock-Hours-Guard';
+  const CONTACT = CONFIG.contact || '';
 
-  const MARK = `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1.5a10.5 10.5 0 0 0 0 21z" fill="currentColor"/><circle cx="16.2" cy="10.4" r="2.1" fill="currentColor"/></svg>`;
+  /* ── themes (Hood Names palettes) ── */
+  const PALETTES = {"slate":{"name":"Slate","note":"Cool slate with a neon edge. The default.","dark":{"bar":"#14171c","accent":"#ccff00"},"light":{"bar":"#e7e9ec","accent":"#ccff00"}},"brass":{"name":"Brass","note":"Ivory and brass on oat by day, espresso by night. The quietest.","dark":{"bar":"#1b1511","accent":"#d9b98a"},"light":{"bar":"#efe8dc","accent":"#2b1f17"}},"enamel":{"name":"Enamel blue","note":"Blue enamel, like an old European street sign.","dark":{"bar":"#0b1030","accent":"#ccff00"},"light":{"bar":"#e9eef7","accent":"#ccff00"}},"claret":{"name":"Claret","note":"Deep claret with gold lettering, like an old shopfront.","dark":{"bar":"#180c10","accent":"#e2c27e"},"light":{"bar":"#f2ece5","accent":"#5c1f2c"}},"onyx":{"name":"Onyx","note":"Black, white and neon. The loudest.","dark":{"bar":"#050505","accent":"#ccff00"},"light":{"bar":"#f2f2f2","accent":"#ccff00"}}};
+
+  function applyTheme(p, t, save) {
+    if (!PALETTES[p]) p = 'slate';
+    if (t !== 'light' && t !== 'dark') t = 'dark';
+    root.dataset.palette = p;
+    root.dataset.theme = t;
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta); }
+    meta.content = PALETTES[p][t].bar;
+    if (save) { try { localStorage.setItem('sentra-theme', JSON.stringify({ p, t })); } catch (e) { /* private mode */ } }
+    document.dispatchEvent(new CustomEvent('sentra:theme', { detail: { p, t } }));
+  }
+  applyTheme(root.dataset.palette, root.dataset.theme, false);
+
+  const MARK = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 1.6a10.4 10.4 0 0 0 0 20.8z" fill="currentColor"/><circle class="eye" cx="16.2" cy="10.4" r="2.3"/></svg>';
   window.SentraMark = MARK;
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  const PAINT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.6" fill="currentColor"/><circle cx="12" cy="7.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="10" r="1.6" fill="currentColor"/><path d="M12 21c-1.5 0-2-1-2-2s1-2 2.5-2H15a6 6 0 0 0 6-6"/></svg>';
 
   const LINKS = [
     ['home', '/', 'Home'],
     ['how', '/how', 'How it works'],
     ['playground', '/playground', 'Playground'],
-    ['board', '/board', 'Board'],
+    ['board', '/board', 'Live board'],
     ['developers', '/developers', 'Developers'],
   ];
 
@@ -25,54 +46,82 @@
   nav.innerHTML = `
     <a class="brand" href="/" aria-label="Sentra home">${MARK}<span>Sentra</span></a>
     <ul class="nav-links">${LINKS.map(([id, href, label]) => `<li><a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul>
-    <span class="nav-status" title="NYSE session, Eastern Time"><span class="dot" id="navDot"></span><span class="label">NYSE&nbsp;·&nbsp;</span><span id="navSession">…</span></span>
-    <button class="menu-btn" aria-label="Menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 6h14M2 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`;
+    <button class="icon-btn" id="modeBtn" aria-label="Switch day or night"></button>
+    <button class="icon-btn" id="paintBtn" aria-label="Choose colours" aria-expanded="false" aria-controls="themePop">${PAINT}</button>
+    <button class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 6h14M2 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <div class="theme-pop" id="themePop" role="dialog" aria-label="Colours">
+      <h4 class="eyebrow">Setting</h4>
+      <div class="daynight"><button data-t="light">${'Day'}</button><button data-t="dark">Night</button></div>
+      <h4 class="eyebrow">Colour</h4>
+      <div class="swatches">${Object.entries(PALETTES).map(([id, p]) => `<button class="swatch" data-p="${id}"><span class="chip" style="background:${p.dark.bar}"><i style="background:${p.dark.accent}"></i></span><span><b>${p.name}</b><small>${p.note}</small></span></button>`).join('')}</div>
+    </div>`;
   document.body.prepend(nav);
+  const skip = document.createElement('a');
+  skip.className = 'skip'; skip.href = '#main'; skip.textContent = 'Skip to content';
+  document.body.prepend(skip);
+
   const menuBtn = nav.querySelector('.menu-btn');
   menuBtn.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
     menuBtn.setAttribute('aria-expanded', open);
+    pop.classList.remove('open');
   });
-
-  function tickSession() {
-    const s = S.session();
-    const dot = document.getElementById('navDot');
-    dot.className = 'dot ' + (s.id === 'Regular' ? 'allow' : s.id === 'Closed' ? 'block' : 'warn');
-    document.getElementById('navSession').textContent = s.label;
-  }
-  tickSession();
-  setInterval(tickSession, 15000);
-
-  // nav colour flips over dark sections
-  const darkEls = () => [...document.querySelectorAll('.dark, [data-nav-dark]')];
-  function navTone() {
-    const y = 40;
-    const onDark = darkEls().some((el) => {
-      const r = el.getBoundingClientRect();
-      return r.top <= y && r.bottom >= y && getComputedStyle(el).visibility !== 'hidden';
+  const pop = nav.querySelector('#themePop');
+  const paintBtn = nav.querySelector('#paintBtn');
+  const modeBtn = nav.querySelector('#modeBtn');
+  function syncThemeUI() {
+    modeBtn.innerHTML = root.dataset.theme === 'dark' ? SUN : MOON;
+    pop.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === root.dataset.theme));
+    pop.querySelectorAll('[data-p]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.p === root.dataset.palette);
+      const pal = PALETTES[b.dataset.p][root.dataset.theme];
+      b.querySelector('.chip').style.background = pal.bar;
+      b.querySelector('.chip i').style.background = pal.accent;
     });
-    nav.classList.toggle('on-dark', onDark);
   }
-  addEventListener('scroll', navTone, { passive: true });
-  addEventListener('resize', navTone);
-  window.SentraNavTone = navTone;
+  syncThemeUI();
+  function setTheme(p, t) {
+    const go = () => { applyTheme(p, t, true); syncThemeUI(); };
+    if (document.startViewTransition && !reduce) document.startViewTransition(go); else go();
+  }
+  modeBtn.addEventListener('click', () => setTheme(root.dataset.palette, root.dataset.theme === 'dark' ? 'light' : 'dark'));
+  paintBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = pop.classList.toggle('open');
+    paintBtn.setAttribute('aria-expanded', open);
+    nav.classList.remove('open');
+  });
+  pop.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const t = e.target.closest('[data-t]'); const p = e.target.closest('[data-p]');
+    if (t) setTheme(root.dataset.palette, t.dataset.t);
+    if (p) setTheme(p.dataset.p, root.dataset.theme);
+  });
+  document.addEventListener('click', () => { pop.classList.remove('open'); paintBtn.setAttribute('aria-expanded', 'false'); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { pop.classList.remove('open'); nav.classList.remove('open'); } });
 
   /* ── footer ── */
   const foot = document.createElement('footer');
   foot.className = 'foot';
+  const credits = [...document.querySelectorAll('[data-credit]')].map((el) => el.dataset.credit).filter((v, i, a) => a.indexOf(v) === i);
   foot.innerHTML = `
     <div class="wrap">
       <div class="foot-cta">
         <div>
           <p class="eyebrow">One call before you touch a stock token</p>
-          <h2 class="display" style="margin-top:16px">The chain never sleeps.<br><em>Your contract shouldn't trade blind.</em></h2>
+          <h2 class="wide lg" style="margin-top:14px">The chain never sleeps.</h2>
+          <p class="thin lg" style="margin-top:6px">Your contract shouldn't trade blind.</p>
         </div>
-        <a class="btn acid" data-venom href="/playground">Run a check <span class="arrow">→</span></a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn accent" data-magnetic href="/playground"><span>Run a check <span class="arrow">→</span></span></a>
+          ${CONTACT ? `<a class="btn ghost" data-magnetic href="${CONTACT}"><span>Talk to us</span></a>` : `<a class="btn ghost" data-magnetic href="/developers"><span>Integrate</span></a>`}
+        </div>
       </div>
-      <div class="foot-word" aria-hidden="true">sentra</div>
-      <div class="foot-bottom">
-        <div>Sentra (formerly Stock-Hours Guard). Live on Robinhood Chain testnet, chain 46630.<br>Independent project. Not affiliated with or endorsed by Robinhood Markets, Inc. Nothing here is investment advice.</div>
-        <div class="foot-links">${LINKS.map(([, href, label]) => `<a href="${href}">${label}</a>`).join('')}<a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a></div>
+      <div class="foot-word" aria-hidden="true">sentra<span>.</span></div>
+      <div class="foot-grid">
+        <div>Sentra reads market hours, halts, corporate actions, feed health and token identity, and answers Allow, Warn or Block for any stock token.<br><br>Contracts run on Robinhood Chain testnet (46630) today. Market data on this site comes live from Robinhood Chain's public pricing API.<br><br>Independent product. Not affiliated with or endorsed by Robinhood Markets, Inc. Stock tokens are not offered to US persons. Nothing here is investment advice.</div>
+        <ul>${LINKS.map(([, href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}<li><a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a></li></ul>
+        <div>Photography: ${credits.length ? credits.join(', ') : 'Unsplash'} on <a href="https://unsplash.com/?utm_source=sentra&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>.<br>Type: Archivo, Geist Mono.<br>© ${new Date().getFullYear()} Sentra</div>
       </div>
     </div>`;
   document.body.append(foot);
@@ -80,139 +129,89 @@
   /* ── reveal on scroll ── */
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.reveal, .split-line, [data-reveal]').forEach((el) => io.observe(el));
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  function watchReveal(scope) { (scope || document).querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el)); }
+  watchReveal();
+  window.SentraReveal = watchReveal;
 
-  /* ── venom buttons: a gooey tendril reaches from the button to the cursor ── */
-  const NS = 'http://www.w3.org/2000/svg';
-  const layer = document.createElementNS(NS, 'svg');
-  layer.id = 'venom-layer';
-  layer.innerHTML = `<defs><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter></defs><g filter="url(#goo)"></g>`;
-  document.body.append(layer);
-  const gLayer = layer.querySelector('g');
-  const venoms = [];
-  const mouse = { x: -999, y: -999, seen: false };
-  addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch') return;
-    mouse.x = e.clientX; mouse.y = e.clientY; mouse.seen = true;
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => { mouse.x = -999; mouse.y = -999; });
-
-  function registerVenom(btn) {
-    const path = document.createElementNS(NS, 'path');
-    const tip = document.createElementNS(NS, 'circle');
-    gLayer.append(path, tip);
-    venoms.push({ btn, path, tip, x: 0, y: 0, vx: 0, vy: 0, reach: 0, init: false });
+  /* ── magnetic buttons: the button leans toward the pointer; a fill grows from where it enters ── */
+  function magnet(btn) {
+    if (btn._mag) return; btn._mag = true;
+    btn.addEventListener('pointerenter', (e) => {
+      const r = btn.getBoundingClientRect();
+      btn.style.setProperty('--fx', (e.clientX - r.left) + 'px');
+      btn.style.setProperty('--fy', (e.clientY - r.top) + 'px');
+    });
+    if (!finePointer || reduce) return;
+    btn.addEventListener('pointermove', (e) => {
+      const r = btn.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+      const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+      btn.style.setProperty('--mx', (dx * 14).toFixed(1) + 'px');
+      btn.style.setProperty('--my', (dy * 10).toFixed(1) + 'px');
+    });
+    btn.addEventListener('pointerleave', () => { btn.style.setProperty('--mx', '0px'); btn.style.setProperty('--my', '0px'); });
   }
-  document.querySelectorAll('[data-venom]').forEach(registerVenom);
-  window.SentraVenom = registerVenom;
+  document.querySelectorAll('.btn').forEach(magnet);
+  window.SentraMagnet = magnet;
 
-  const R = 190;
-  let t0 = performance.now();
-  function venomFrame(now) {
-    const t = (now - t0) / 1000;
-    for (const v of venoms) {
-      const r = v.btn.getBoundingClientRect();
-      if (r.bottom < -50 || r.top > innerHeight + 50 || !mouse.seen || reduce) {
-        v.path.setAttribute('d', ''); v.tip.setAttribute('r', 0); v.init = false; continue;
-      }
-      // closest point on the rounded button to the cursor, pulled 3px inside
-      const cx = Math.max(r.left + r.height / 2, Math.min(mouse.x, r.right - r.height / 2));
-      const cy = r.top + r.height / 2;
-      const ang = Math.atan2(mouse.y - cy, mouse.x - cx);
-      const ax = cx + Math.cos(ang) * (r.height / 2 - 3);
-      const ay = cy + Math.sin(ang) * (r.height / 2 - 3);
-      const inside = mouse.x > r.left && mouse.x < r.right && mouse.y > r.top && mouse.y < r.bottom;
-      const d = Math.hypot(mouse.x - ax, mouse.y - ay);
-      const want = !inside && d < R;
-      if (!v.init) { v.x = ax; v.y = ay; v.vx = v.vy = 0; v.init = true; }
-      const tx = want ? mouse.x : ax;
-      const ty = want ? mouse.y : ay;
-      // spring towards target: soft when reaching, snappy when letting go
-      const k = want ? 0.09 : 0.22, damp = want ? 0.72 : 0.62;
-      v.vx = (v.vx + (tx - v.x) * k) * damp;
-      v.vy = (v.vy + (ty - v.y) * k) * damp;
-      v.x += v.vx; v.y += v.vy;
-      v.reach += ((want ? 1 : 0) - v.reach) * 0.15;
-      const len = Math.hypot(v.x - ax, v.y - ay);
-      if (len < 2 && v.reach < 0.05) { v.path.setAttribute('d', ''); v.tip.setAttribute('r', 0); continue; }
-      const col = getComputedStyle(v.btn).backgroundColor;
-      v.path.setAttribute('fill', col); v.tip.setAttribute('fill', col);
-      // tapered tendril along a wobbling quadratic curve
-      const nx = -(v.y - ay) / (len || 1), ny = (v.x - ax) / (len || 1);
-      const wob = Math.sin(t * 6 + len * 0.02) * Math.min(26, len * 0.25);
-      const qx = (ax + v.x) / 2 + nx * wob, qy = (ay + v.y) / 2 + ny * wob;
-      const w0 = Math.min(r.height * 0.42, 22) * (0.6 + 0.4 * v.reach);
-      const w1 = 4 + 3 * v.reach;
-      const N = 18, left = [], right = [];
-      for (let i = 0; i <= N; i++) {
-        const u = i / N;
-        const px = (1 - u) * (1 - u) * ax + 2 * (1 - u) * u * qx + u * u * v.x;
-        const py = (1 - u) * (1 - u) * ay + 2 * (1 - u) * u * qy + u * u * v.y;
-        const dx = 2 * (1 - u) * (qx - ax) + 2 * u * (v.x - qx);
-        const dy = 2 * (1 - u) * (qy - ay) + 2 * u * (v.y - qy);
-        const dl = Math.hypot(dx, dy) || 1;
-        // flared neck near the button, thin in the middle, a bulb at the tip
-        const w = w1 + (w0 - w1) * Math.pow(1 - u, 2.4);
-        left.push([px + (-dy / dl) * w, py + (dx / dl) * w]);
-        right.push([px - (-dy / dl) * w, py - (dx / dl) * w]);
-      }
-      const pts = left.concat(right.reverse());
-      v.path.setAttribute('d', 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z');
-      v.tip.setAttribute('cx', v.x); v.tip.setAttribute('cy', v.y);
-      v.tip.setAttribute('r', (6 + 5 * v.reach).toFixed(1));
+  /* ── live market store: one poller shared by every component on the page ── */
+  const subs = new Set();
+  let timer = null, interval = 30000, query = '', data = null, status = 'idle', lastError = null;
+  const HIST_KEY = 'sentra-hist-v1';
+  const HIST_SYMS = ['NVDA', 'AAPL', 'TSLA', 'SPY', 'QQQ'];
+  let hist = {};
+  try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || '{}'); } catch (e) { hist = {}; }
+
+  function record(d) {
+    const cutoff = Date.now() - 6 * 3600 * 1000;
+    for (const t of d.tokens) {
+      if (!HIST_SYMS.includes(t.s) || t.b == null || t.k == null) continue;
+      const at = t.t ? Date.parse(t.t) : Date.now();
+      const arr = (hist[t.s] = (hist[t.s] || []).filter((p) => p[0] > cutoff));
+      const mid = +((t.b + t.k) / 2).toFixed(4);
+      const last = arr[arr.length - 1];
+      if (last && last[0] >= at) continue;
+      arr.push([at, mid, t.b, t.k]);
+      if (arr.length > 1500) arr.splice(0, arr.length - 1500);
     }
-    requestAnimationFrame(venomFrame);
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch (e) { /* full */ }
   }
-  requestAnimationFrame(venomFrame);
 
-  /* ── liquid page transitions ── */
-  const curtain = document.createElement('div');
-  curtain.id = 'curtain';
-  curtain.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#121211" d=""/></svg>`;
-  document.body.append(curtain);
-  const cPath = curtain.querySelector('path');
-
-  function wave(p, fromTop) {
-    // p: 0 → none covered, 1 → fully covered. Edge is a liquid sine that bulges in the middle.
-    const edge = fromTop ? p * 120 - 10 : 100 - p * 120 + 10;
-    const amp = Math.sin(p * Math.PI) * 14;
-    let d = fromTop ? 'M0 0 L100 0 ' : 'M0 100 L100 100 ';
-    for (let x = 100; x >= 0; x -= 5) {
-      const y = edge + (fromTop ? 1 : -1) * amp * Math.sin((x / 100) * Math.PI) + Math.sin(x * 0.18 + p * 9) * amp * 0.18;
-      d += `L${x} ${y.toFixed(2)} `;
+  async function poll() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    try {
+      const r = await fetch('/api/market' + query, { headers: { accept: 'application/json' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (!d.tokens) throw new Error('bad payload');
+      d.receivedAt = Date.now();
+      d.bySym = Object.fromEntries(d.tokens.map((t) => [t.s, t]));
+      data = d; status = 'live'; lastError = null;
+      record(d);
+    } catch (e) {
+      status = data ? 'stale' : 'error'; lastError = String(e.message || e);
     }
-    return d + 'Z';
+    subs.forEach((fn) => { try { fn(data, status, lastError); } catch (e) { console.error(e); } });
+    timer = setTimeout(poll, interval);
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && subs.size) poll(); });
 
-  function animate(dur, fn, done) {
-    const st = performance.now();
-    function f(now) {
-      const p = Math.min(1, (now - st) / dur);
-      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-      fn(e);
-      if (p < 1) requestAnimationFrame(f); else if (done) done();
-    }
-    requestAnimationFrame(f);
-  }
-
-  if (sessionStorage.getItem('sentra-nav') && !reduce) {
-    sessionStorage.removeItem('sentra-nav');
-    cPath.setAttribute('d', wave(1, false));
-    animate(750, (p) => cPath.setAttribute('d', wave(1 - p, true)), () => cPath.setAttribute('d', ''));
-  }
-
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a');
-    if (!a || reduce || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || url.hash && url.pathname === location.pathname) return;
-    e.preventDefault();
-    nav.classList.remove('open');
-    sessionStorage.setItem('sentra-nav', '1');
-    animate(620, (p) => cPath.setAttribute('d', wave(p, false)), () => { location.href = url.href; });
-  });
-  addEventListener('pageshow', (e) => { if (e.persisted) cPath.setAttribute('d', ''); });
-
-  navTone();
+  window.SentraMarket = {
+    subscribe(fn, opts) {
+      opts = opts || {};
+      if (opts.interval) interval = Math.min(interval, opts.interval);
+      if (opts.symbols && !query) query = '';
+      subs.add(fn);
+      if (data) fn(data, status, lastError);
+      if (subs.size === 1) poll();
+      return () => subs.delete(fn);
+    },
+    get data() { return data; },
+    get status() { return status; },
+    history(sym) { return (hist[sym] || []).slice(); },
+    logo(addr) { return addr ? 'https://cdn.robinhood.com/ncw_assets/logos/' + addr.toLowerCase() + '.png' : ''; },
+    mid(t) { return t && t.b != null && t.k != null ? (t.b + t.k) / 2 : null; },
+  };
 })();
