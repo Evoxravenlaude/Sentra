@@ -139,3 +139,40 @@
 
   window.SentraChart = LiveChart;
 })();
+
+/* Sparkline for cards: draws once per data update, no animation loop. */
+(function () {
+  'use strict';
+  function spark(canvas, pts) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    const c = canvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, r.width, r.height);
+    const cs = getComputedStyle(document.documentElement);
+    if (!pts || pts.length < 2) {
+      c.strokeStyle = cs.getPropertyValue('--line').trim(); c.setLineDash([3, 4]); c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(0, r.height / 2); c.lineTo(r.width, r.height / 2); c.stroke();
+      return;
+    }
+    let lo = Infinity, hi = -Infinity;
+    for (const p of pts) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }
+    if (hi - lo < 1e-9) { hi += 0.5; lo -= 0.5; }
+    const t0 = pts[0][0], t1 = pts[pts.length - 1][0] || t0 + 1;
+    const X = (t) => ((t - t0) / Math.max(1, t1 - t0)) * (r.width - 4) + 2;
+    const Y = (v) => r.height - 3 - ((v - lo) / (hi - lo)) * (r.height - 6);
+    const line = cs.getPropertyValue('--accent-ink').trim();
+    const g = c.createLinearGradient(0, 0, 0, r.height);
+    g.addColorStop(0, cs.getPropertyValue('--accent-soft').trim()); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.beginPath();
+    pts.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))));
+    c.lineTo(X(t1), r.height); c.lineTo(X(t0), r.height); c.closePath();
+    c.fillStyle = g; c.fill();
+    c.beginPath();
+    pts.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))));
+    c.strokeStyle = line; c.lineWidth = 1.8; c.lineJoin = 'round'; c.stroke();
+  }
+  window.SentraSpark = spark;
+})();
