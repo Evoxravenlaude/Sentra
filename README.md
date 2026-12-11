@@ -15,7 +15,7 @@ Static site with no build step, plus one serverless function. It deploys to Verc
 
 - **Mark:** two interlocking halves of an S. It is an SVG, in `assets/js/icons.js` (`SI.MARK`) and `assets/favicon.svg`.
 - **Wordmark:** SENTRA in capitals.
-- **Colour:** black and violet is the default (`assets/css/themes.css`). The colour button in the header (and in the app) also offers the five earlier palettes: Slate, Brass, Enamel blue, Claret and Onyx. Each palette has a night and a day setting, and the choice is remembered across the site and the app. The hero wave, the bell's melting edge, the rings and the chain clock all take on the chosen palette's accent.
+- **Colour and themes:** black and violet is the default (`assets/css/themes.css`). The colour button in the header (and in the app) offers six themes, all built on the brand: Sentra, Midnight, Graphite, Aurora, Ultraviolet and Lavender. Each has a night and a day setting. The logo, type and NYSE photos stay the same; the surfaces, accent and glow change, and the hero wave, the bell's melting edge, the rings and the chain clock follow the accent. The choice is remembered across the site and the app.
 - **Type:** Plus Jakarta Sans for text and headings, Geist Mono for data. Both are self-hosted in `assets/fonts`.
 - **App icons:** made from the logo. The share image (`assets/og.png`) is the social banner.
 
