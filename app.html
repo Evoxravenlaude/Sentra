@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-palette="slate" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sentra</title>
+  <meta name="description" content="Live market status for every stock token: Allow, Warn or Block, with the reasons. Watchlist, alerts and a checker.">
+  <meta name="theme-color" content="#14171c">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>!function(){var d=document.documentElement,p='slate',t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.palette=p||'slate';d.dataset.theme=t}()</script>
+  <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.robinhood.com">
+  <link rel="stylesheet" href="/assets/css/themes.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+
+<body>
+  <div id="splash" aria-hidden="true">
+    <div class="splash-in">
+      <svg class="splash-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="half" d="M12 1.6a10.4 10.4 0 0 0 0 20.8z" fill="currentColor"/><circle class="eye" cx="16.2" cy="10.4" r="2.3"/></svg>
+      <div class="splash-word">Sentra</div>
+      <div class="splash-bar"><i></i></div>
+      <div class="splash-steps" id="splashStep">Starting</div>
+    </div>
+  </div>
+  <div class="app" id="app"></div>
+  <noscript><p style="padding:24px">Sentra needs JavaScript to read live market data.</p></noscript>
+  <script src="/assets/js/engine.js" defer></script>
+  <script src="/assets/js/icons.js" defer></script>
+  <script src="/assets/js/store.js" defer></script>
+  <script src="/assets/js/chart.js" defer></script>
+  <script src="/assets/js/views/overview.js" defer></script>
+  <script src="/assets/js/views/markets.js" defer></script>
+  <script src="/assets/js/views/token.js" defer></script>
+  <script src="/assets/js/views/check.js" defer></script>
+  <script src="/assets/js/views/alerts.js" defer></script>
+  <script src="/assets/js/views/docs.js" defer></script>
+  <script src="/assets/js/app.js" defer></script>
+  <script>if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });</script>
+</body>
+
+</html>
