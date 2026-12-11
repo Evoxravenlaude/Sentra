@@ -1,12 +1,12 @@
 {
   "name": "Sentra",
   "short_name": "Sentra",
-  "description": "Live market status for every stock token: Allow, Warn or Block, with the reasons.",
+  "description": "Onchain market monitoring for stock tokens: Allow, Warn or Block, with the reasons.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#14171c",
-  "theme_color": "#14171c",
+  "background_color": "#050409",
+  "theme_color": "#050409",
   "icons": [
     { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
