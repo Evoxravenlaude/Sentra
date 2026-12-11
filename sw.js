@@ -1,9 +1,9 @@
 /* Sentra service worker: app shell offline, assets cached, live data always from the network (last good copy when offline). */
-const VERSION = 'sentra-v4.1';
+const VERSION = 'sentra-v5';
 const SHELL = ['/', '/app', '/assets/css/themes.css', '/assets/css/app.css', '/assets/css/site.css',
-  '/assets/js/engine.js', '/assets/js/icons.js', '/assets/js/store.js', '/assets/js/chart.js', '/assets/js/app.js', '/assets/js/common.js', '/assets/js/home.js',
+  '/assets/js/engine.js', '/assets/js/icons.js', '/assets/js/store.js', '/assets/js/chart.js', '/assets/js/app.js', '/assets/js/common.js', '/assets/js/home.js', '/assets/js/wave.js', '/assets/js/how.js',
   '/assets/js/views/overview.js', '/assets/js/views/markets.js', '/assets/js/views/token.js', '/assets/js/views/check.js', '/assets/js/views/alerts.js', '/assets/js/views/docs.js',
-  '/assets/fonts/archivo-latin-wdth-normal.woff2', '/assets/fonts/geist-mono-latin-wght-normal.woff2', '/assets/favicon.svg'];
+  '/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2', '/assets/fonts/geist-mono-latin-wght-normal.woff2', '/assets/favicon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
