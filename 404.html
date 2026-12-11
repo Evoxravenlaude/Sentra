@@ -13,7 +13,10 @@
   <meta property="og:image" content="/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
   <script>!function(){var d=document.documentElement,p='slate',t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.palette=p||'slate';d.dataset.theme=t}()</script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app*"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
   <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/archivo-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,7 +31,7 @@
 
   <header class="page-head" style="min-height:80vh;display:grid;align-items:center">
     <div class="wrap">
-      <span class="stamp block" style="font-size:32px">BLOCK · 1</span>
+      <span data-fig="block" data-size="72"></span>
       <h1 class="wide xl" style="margin-top:30px">Unknown page.</h1>
       <p class="thin xl">Not in the registry.</p>
       <p class="lede" style="margin-top:22px">This address doesn't resolve to anything we know.</p>
@@ -38,6 +41,7 @@
 
 </main>
   <script src="/assets/js/engine.js" defer></script>
+  <script src="/assets/js/icons.js" defer></script>
   <script src="/assets/js/common.js" defer></script>
 </body>
 
