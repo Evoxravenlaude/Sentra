@@ -49,7 +49,7 @@
       $('pxMeta').textContent = `${tok.n} · bid ${fmt(tok.b)} · ask ${fmt(tok.k)} · spread ${(spread / mid * 1e4).toFixed(1)} bps`;
       const pts = M.history(sym);
       chart.set(pts.length ? pts : [[Date.now(), mid, tok.b, tok.k]], closed, fresh);
-      $('chartEmpty').textContent = pts.length < 2 ? 'Collecting live quotes · the line grows as prices update' : '';
+      if (pts.length < 2) $('chartEmpty').textContent = 'Collecting live quotes';
       $('chartEmpty').style.opacity = pts.length < 2 ? 1 : 0;
     } else if (st === 'error') {
       $('chartEmpty').textContent = 'Live feed unavailable right now. Retrying…';
@@ -59,10 +59,8 @@
     const { res, cond } = verdictFor(tok);
     const tone = res.verdict.toLowerCase();
     const stamp = $('heroStamp');
-    stamp.className = 'stamp ' + tone;
-    stamp.textContent = `${res.verdict.toUpperCase()} · ${res.bits}`;
+    window.setChip(stamp, tone, res.verdict, 46);
     const key = sym + res.verdict + res.bits;
-    if (key !== lastVerdictKey && lastVerdictKey) { void stamp.offsetWidth; stamp.classList.add('stamp-in'); }
     lastVerdictKey = key;
     const facts = [
       `${sym}`,
@@ -80,9 +78,9 @@
     if (M.status === 'live' || M.status === 'stale') {
       const t = tok && tok.t ? Date.parse(tok.t) : d.receivedAt;
       const live = M.status === 'live';
-      ls.innerHTML = `<span class="pill ${live ? 'allow' : 'warn'}"><span class="live-dot"></span>${live ? 'Live' : 'Reconnecting'}</span> <span style="margin-left:8px">quote ${ago(Date.now() - t)} old</span>`;
+      ls.innerHTML = `<span class="tag plain">${window.SI.live(live ? 'live' : 'stale', 18)}${live ? 'Live' : 'Reconnecting'}</span><span style="margin-left:10px">quote ${ago(Date.now() - t)} old</span>`;
     } else if (M.status === 'error') {
-      ls.innerHTML = '<span class="pill block">Offline</span>';
+      ls.innerHTML = `<span class="tag plain">${window.SI.live('offline', 18)}Offline</span>`;
     }
   }
   setInterval(tickAge, 1000);
@@ -92,7 +90,7 @@
     const d = M.data; if (!d) return;
     const items = d.tokens.filter((t) => t.b != null).slice(0, 28).map((t) => {
       const mid = M.mid(t);
-      const flag = t.h ? '<span class="pill block">halt</span>' : t.ca ? '<span class="pill warn">corp action</span>' : '';
+      const flag = t.h ? window.SI.fig('block', 15) : t.ca ? window.SI.fig('warn', 15) : '';
       return `<span><b>${t.s}</b> $${fmt(mid)} <i>${((t.k - t.b) / mid * 1e4).toFixed(1)} bps</i>${flag}</span>`;
     }).join('');
     $('tape').innerHTML = items + items;
@@ -121,8 +119,7 @@
     }
     $('nyseSub').textContent = `${t.h < 12 ? 'AM' : 'PM'} ET · ${t.weekday} ${t.ymd} · ${s.reason}${left}`;
     const pill = $('nysePill');
-    pill.className = 'pill ' + (s.id === 'Regular' ? 'allow' : s.id === 'Closed' ? 'block' : 'warn');
-    pill.textContent = s.label;
+    if (pill.dataset.s !== s.id) { pill.dataset.s = s.id; pill.innerHTML = window.SI.session(s.id, 18) + s.label; }
     $('nyseClock').classList.toggle('asleep', s.id === 'Closed');
     $('chainTime').textContent = now.toISOString().slice(11, 19);
   }
@@ -192,9 +189,7 @@
     plates[4].v.textContent = d ? `${d.tokens.filter((t) => t.ca || t.pm).length} in flight` : '—';
     plates[5].v.textContent = '2 of 3';
     const { res } = verdictFor(tok);
-    const st = $('explodeStamp');
-    st.className = 'stamp ' + res.verdict.toLowerCase();
-    st.textContent = `NVDA · ${res.verdict.toUpperCase()} · ${res.bits}`;
+    window.setChip($('explodeStamp'), res.verdict, `NVDA · ${res.verdict}`, 40);
   }
 
   let exOn = false, exRaf = 0;
@@ -244,7 +239,7 @@
     const res = S.check(S.PRESETS[id]);
     const tone = res.verdict.toLowerCase();
     return `<a class="card reveal" href="/playground#${id}" style="transition-delay:${(i % 4) * 60}ms">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill ${tone}">${res.verdict}</span><span class="mono" style="font-size:12px;color:var(--faint)">bits ${res.bits}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="vchip v-${tone}">${window.SI.fig(tone, 24)}<b>${res.verdict}</b></span><span class="mono" style="font-size:12px;color:var(--faint)">bits ${res.bits}</span></div>
       <h3>${title}</h3><p>${copy}</p>
       <p class="foot">${res.reasons.map((b) => b.name).join(' · ') || 'no reasons'}</p></a>`;
   }).join('');

@@ -13,7 +13,10 @@
   <meta property="og:image" content="/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
   <script>!function(){var d=document.documentElement,p='slate',t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.palette=p||'slate';d.dataset.theme=t}()</script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app*"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
   <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/archivo-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,17 +46,17 @@
         </div>
         <div class="chart-wrap">
           <canvas id="liveChart" aria-label="Live mid price for the selected stock token" role="img"></canvas>
-          <div class="chart-empty" id="chartEmpty">Connecting to the live feed…</div>
+          <div class="chart-empty" id="chartEmpty">Collecting live quotes</div>
         </div>
         <div class="live-foot">
-          <span id="liveStatus"><span class="pill"><span class="live-dot"></span>Live</span></span>
-          <span>Source: <b>Robinhood Chain pricing API</b> · bid/ask mid · refreshes every 15 s</span>
+          <span id="liveStatus"></span>
+          <span>Robinhood Chain pricing API</span>
         </div>
       </div>
 
       <div class="line2">
         <h2 class="thin xl">Then a verdict.</h2>
-        <span class="stamp allow" id="heroStamp" aria-live="polite">…</span>
+        <span class="vchip big" id="heroStamp" aria-live="polite"></span>
       </div>
       <p class="hero-reasons" id="heroReasons">Reading market hours, halts and corporate actions…</p>
       <div class="hero-cta">
@@ -77,12 +80,12 @@
       <div class="clocks reveal">
         <div class="clock" id="nyseClock">
           <img class="bg" src="https://images.unsplash.com/photo-1631216166880-9e9b51577962?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1631216166880-9e9b51577962?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1631216166880-9e9b51577962?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1631216166880-9e9b51577962?auto=format&fit=crop&w=1200&q=70 1200w" sizes="(max-width:760px) 100vw, 50vw" alt="Columns of the New York Stock Exchange" width="1600" height="1067" decoding="async" loading="lazy" data-credit="Tomas Eidsvold" >
-          <div class="row"><span class="eyebrow">NYSE · New York</span><span class="pill" id="nysePill">…</span></div>
+          <div class="row"><span class="eyebrow">NYSE · New York</span><span class="tag" id="nysePill"></span></div>
           <div><div class="time" id="nyseTime">--:--:--</div><div class="sub" id="nyseSub">…</div></div>
         </div>
         <div class="clock chain">
           <img class="bg" src="https://images.unsplash.com/photo-1580106815433-a5b1d1d53d85?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1580106815433-a5b1d1d53d85?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1580106815433-a5b1d1d53d85?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1580106815433-a5b1d1d53d85?auto=format&fit=crop&w=1200&q=70 1200w" sizes="(max-width:760px) 100vw, 50vw" alt="A lit data-centre corridor" width="1600" height="1067" decoding="async" loading="lazy" data-credit="Paul Hanaoka" >
-          <div class="row"><span class="eyebrow" style="color:inherit;opacity:.7">The chain</span><span class="pill accent">Always open</span></div>
+          <div class="row"><span class="eyebrow" style="color:inherit;opacity:.7">The chain</span><span class="tag" style="background:var(--accent);color:var(--on-accent);border-color:transparent">Always open</span></div>
           <div><div class="time" id="chainTime">--:--:--</div><div class="sub">Blocks keep landing. Contracts keep reading the last price they saw.</div></div>
         </div>
       </div>
@@ -119,7 +122,7 @@
       <div class="explode-scene">
         <div class="stack" id="stack"></div>
         <div class="callouts" id="callouts"></div>
-        <div class="explode-verdict" id="explodeVerdict"><span class="stamp allow" id="explodeStamp">ALLOW</span></div>
+        <div class="explode-verdict" id="explodeVerdict"><span class="vchip big" id="explodeStamp"></span></div>
       </div>
     </div>
   </section>
@@ -186,6 +189,7 @@
 
 </main>
   <script src="/assets/js/engine.js" defer></script>
+  <script src="/assets/js/icons.js" defer></script>
   <script src="/assets/js/common.js" defer></script>
   <script src="/assets/js/board.js" defer></script>
   <script src="/assets/js/chart.js" defer></script>
