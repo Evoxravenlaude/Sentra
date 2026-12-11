@@ -13,7 +13,10 @@
   <meta property="og:image" content="/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
   <script>!function(){var d=document.documentElement,p='slate',t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.palette=p||'slate';d.dataset.theme=t}()</script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app*"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
   <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/archivo-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -75,7 +78,7 @@
               <p class="eyebrow">guard.check(<span id="callTk">NVDA</span>, quote, 150)</p>
               <p class="say" id="plain">…</p>
             </div>
-            <span class="stamp allow" id="stamp" style="font-size:clamp(26px,3.4vw,44px)">ALLOW</span>
+            <span class="vchip big" id="stamp"></span>
           </div>
           <div class="readout">
             <div><small>reasons (uint256)</small><span id="oDec">0</span></div>
@@ -97,6 +100,7 @@
 
 </main>
   <script src="/assets/js/engine.js" defer></script>
+  <script src="/assets/js/icons.js" defer></script>
   <script src="/assets/js/common.js" defer></script>
   <script src="/assets/js/playground.js" defer></script>
 </body>

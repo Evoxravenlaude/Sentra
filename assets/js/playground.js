@@ -155,10 +155,8 @@
     const tk = tokenObj();
     const res = S.check(Object.assign({}, cond, { registered: !tk.fake }));
     const stamp = $('stamp');
-    stamp.textContent = `${res.verdict.toUpperCase()}`;
-    stamp.className = 'stamp ' + res.verdict.toLowerCase();
+    window.setChip(stamp, res.verdict, res.verdict, 54);
     const key = res.verdict + res.bits + tokenKey;
-    if (lastKey !== null && lastKey !== key) { void stamp.offsetWidth; stamp.classList.add('stamp-in'); }
     lastKey = key;
     $('callTk').textContent = tk.s + (tk.fake ? '*' : '');
     $('plain').textContent = sentence(res, tk);
