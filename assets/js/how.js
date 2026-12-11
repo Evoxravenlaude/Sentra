@@ -106,9 +106,7 @@
     $('scrubSay').textContent = say;
     const key = r.verdict + r.bits;
     const st = $('scrubStamp');
-    st.textContent = r.verdict.toUpperCase();
-    st.className = 'stamp ' + r.verdict.toLowerCase();
-    if (key !== lastKey && lastKey) { void st.offsetWidth; st.classList.add('stamp-in'); }
+    window.setChip(st, r.verdict, r.verdict, 40);
     lastKey = key;
     $('scrubBits').textContent = `bits ${r.bits}${r.reasons.length ? ' · ' + r.reasons.map((b) => b.name).join(' · ') : ''}`;
     draw();
@@ -155,7 +153,7 @@
       <h3>${q}</h3>
       <p>${d}</p>
       <p class="foot" style="margin-top:6px;padding-top:0;color:var(--ink-2)">${n}</p>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${bits.map((b) => { const B = S.BITS[b]; return `<span class="pill ${B.hard ? 'block' : 'warn'}" style="font-size:10px">${B.name}</span>`; }).join('')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${bits.map((b) => { const B = S.BITS[b]; return `<span class="bitname">${window.SI.fig(B.hard ? 'block' : 'warn', 14)}${B.name}</span>`; }).join('')}</div>
     </article>`).join('');
   window.SentraReveal($('sources'));
 
@@ -244,8 +242,8 @@
       setTimeout(() => {
         const res = S.check({ session: S.session().id, registered: c.real });
         el.querySelector('.res').innerHTML = c.real
-          ? `<span class="pill allow">In registry</span> <span class="mono" style="font-size:12px;margin-left:8px">official contract · normal rules apply · now: ${res.verdict}</span>`
-          : `<span class="pill block">Block · UNKNOWN_TOKEN</span> <span class="mono" style="font-size:12px;margin-left:8px">bits 1</span>`;
+          ? `<span class="vchip v-allow">${window.SI.fig('allow', 26, 'pop-in')}<b>Official token</b></span><span class="mono" style="font-size:12px;margin-left:10px;color:var(--faint)">normal rules apply</span>`
+          : `<span class="vchip v-block">${window.SI.fig('block', 26, 'pop-in')}<b>Block · copy</b></span><span class="mono" style="font-size:12px;margin-left:10px;color:var(--faint)">UNKNOWN_TOKEN</span>`;
       }, 900);
     };
     el.addEventListener('click', go);
