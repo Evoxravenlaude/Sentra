@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-palette="sentra" data-theme="dark">
 
 <head>
   <meta charset="utf-8">
@@ -15,7 +15,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/assets/icon-192.png">
-  <script>!function(){var d=document.documentElement,t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s)t=s.t}catch(e){}if(t!=='light'&&t!=='dark')t='dark';d.dataset.theme=t}()</script>
+  <script>!function(){var d=document.documentElement,p='sentra',t,P=['sentra','slate','brass','enamel','claret','onyx'];try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(P.indexOf(p)<0)p='sentra';if(t!=='light'&&t!=='dark')t='dark';d.dataset.palette=p;d.dataset.theme=t}()</script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app*"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -35,7 +35,7 @@
       <h1 class="wide xl">Break the market.</h1>
       <p class="thin xl">Watch it answer.</p>
       <p class="lede" style="margin-top:22px">Start from a token's live state, then flip anything. The rules are the contract's, running in your browser.</p>
-      <div class="seg" id="presets" style="margin-top:26px" aria-label="Scenarios"></div>
+      <div class="seg" id="presets" style="margin-top:26px" aria-label="Scenarios"><button data-id="live" aria-pressed="false">Live now</button><button data-id="regular" aria-pressed="false">Regular hours</button><button data-id="closed" aria-pressed="false">Market closed</button><button data-id="stale" aria-pressed="false">Weekend + stale feed</button><button data-id="halt" aria-pressed="false">Trading halt</button><button data-id="split" aria-pressed="false">Corporate action</button><button data-id="paused" aria-pressed="false">Oracle paused</button><button data-id="deviation" aria-pressed="false">Quote −6%</button><button data-id="sentinel" aria-pressed="false">Quorum lost</button><button data-id="copycat" aria-pressed="false">Copycat NVDA</button></div>
     </div>
   </header>
 

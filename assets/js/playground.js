@@ -19,10 +19,9 @@
   // presets
   const presetsEl = $('presets');
   PRESET_NAMES.forEach(([id, name]) => {
-    const b = document.createElement('button');
-    b.textContent = name; b.dataset.id = id; b.setAttribute('aria-pressed', 'false');
+    let b = presetsEl.querySelector(`[data-id="${id}"]`);
+    if (!b) { b = document.createElement('button'); b.textContent = name; b.dataset.id = id; b.setAttribute('aria-pressed', 'false'); presetsEl.append(b); }
     b.onclick = () => applyPreset(id);
-    presetsEl.append(b);
   });
   function markPreset(id) {
     presetsEl.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.id === id));
