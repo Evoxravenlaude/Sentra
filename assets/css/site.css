@@ -966,13 +966,19 @@ button {
   will-change: opacity, transform;
 }
 
+/* without WebGL the three frames crossfade: the NYSE by day, Manhattan at dusk as the bell rings, then the skyline at night */
 .bell-photo.day {
-  opacity: calc(1 - var(--p) * 1.6);
+  opacity: clamp(0, calc(1.9 - var(--p) * 3.4), 1);
   transform: scale(calc(1.08 - var(--p) * 0.08));
 }
 
+.bell-photo.dusk {
+  opacity: clamp(0, calc(var(--p) * 3.4 - 1.1), 1);
+  transform: scale(calc(1.04 - var(--p) * 0.04));
+}
+
 .bell-photo.night {
-  opacity: clamp(0, calc(var(--p) * 2.2 - 0.5), 1);
+  opacity: clamp(0, calc(var(--p) * 4 - 2.6), 1);
   transform: scale(calc(1 + var(--p) * 0.06));
 }
 
@@ -3398,17 +3404,17 @@ html {
 
 /* the chain's clock wears the brand violet */
 .clock.chain {
-  background: radial-gradient(90% 90% at 0% 100%, #4a24ff 0%, transparent 70%), linear-gradient(160deg, #7b5cff, #2a1497);
-  color: #fff;
+  background: radial-gradient(90% 90% at 0% 100%, var(--glow) 0%, transparent 70%), linear-gradient(160deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #000));
+  color: var(--on-accent);
 }
 
 .clock.chain .sub {
-  color: rgba(255, 255, 255, 0.72);
+  color: color-mix(in srgb, var(--on-accent) 75%, transparent);
 }
 
 .clock.chain .tag[style] {
-  background: #fff !important;
-  color: #2a1497 !important;
+  background: var(--on-accent) !important;
+  color: var(--accent) !important;
 }
 
 .board-row.board-skel {
@@ -3472,5 +3478,289 @@ html {
 @media (max-width: 760px) {
   .board-tools {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ═════════════ v6 · liquid bell + stacked deck ═════════════ */
+.bell-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+  touch-action: pan-y;
+}
+
+.bell-stage.gl .bell-gl {
+  opacity: 1;
+}
+
+.bell-stage.gl .bell-photo {
+  visibility: hidden;
+}
+
+.bell-stage.gl .bell-shade {
+  background: radial-gradient(60% 60% at 50% 50%, rgba(5, 4, 9, 0.15), rgba(5, 4, 9, 0.62));
+  pointer-events: none;
+}
+
+.bell-center,
+.bell-copy,
+.rings {
+  pointer-events: none;
+}
+
+.bell-hint {
+  margin-top: 14px;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 245, 247, 0.5);
+  transition: opacity 0.4s;
+}
+
+.bell-stage[style*='--p: 0.'] .bell-hint {
+  opacity: 0.9;
+}
+
+.ring {
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.credits-pair {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  display: flex;
+  gap: 14px;
+  z-index: 2;
+}
+
+.credits-pair .credit {
+  position: static;
+}
+
+/* the deck */
+.deck {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 12vh;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.deck-card {
+  position: sticky;
+  top: calc(96px + var(--i) * 16px);
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 3vw, 34px);
+  min-height: 210px;
+  padding: clamp(20px, 3vw, 34px);
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--raised) 96%, var(--accent)), var(--surface));
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 6%, transparent) inset, 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+  color: var(--ink);
+  text-decoration: none;
+  transform-origin: 50% 0;
+  will-change: transform;
+  transition: border-color 0.2s, scale 0.12s ease-out;
+}
+
+.deck-card:hover {
+  border-color: var(--accent-line);
+}
+
+.deck-card:active {
+  scale: 0.99;
+}
+
+.deck-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22px;
+  bottom: 22px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--tone, var(--accent));
+}
+
+.deck-card.v-allow {
+  --tone: var(--allow);
+}
+
+.deck-card.v-warn {
+  --tone: var(--warn);
+}
+
+.deck-card.v-block {
+  --tone: var(--block);
+}
+
+.dc-side {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.dc-verdict {
+  font: 800 clamp(30px, 3.4vw, 44px)/1 var(--sans);
+  letter-spacing: -0.035em;
+  color: var(--tone);
+}
+
+.dc-n {
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.dc-body h3 {
+  margin: 0;
+  font: 800 clamp(22px, 2.4vw, 30px)/1.12 var(--sans);
+  letter-spacing: -0.025em;
+}
+
+.dc-body p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  max-width: 34em;
+}
+
+.dc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 11.5px;
+  color: var(--faint) !important;
+}
+
+.dc-go {
+  align-self: end;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  font: 600 13px/1 var(--sans);
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .deck {
+    gap: 14px;
+  }
+
+  .deck-card {
+    top: calc(72px + var(--i) * 10px);
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 12px;
+    border-radius: 22px;
+  }
+
+  .dc-side {
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+  }
+
+  .dc-side .fig {
+    width: 34px;
+    height: 34px;
+  }
+
+  .dc-n {
+    justify-self: end;
+  }
+
+  .dc-go {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-card {
+    position: relative;
+    top: auto;
+  }
+}
+
+/* ───────── hero: the NYSE in daylight while the market is open, the skyline at night when it isn't ───────── */
+.hero .hero-photo {
+  z-index: -3;
+  opacity: 0;
+  filter: grayscale(1) contrast(1.1);
+  transition: opacity 1.6s var(--ease);
+}
+
+/* the brand palette tints the hero photo violet */
+[data-palette='sentra'] .hero .hero-photo {
+  filter: grayscale(1) sepia(0.35) hue-rotate(210deg) saturate(2.4) contrast(1.1);
+}
+
+.hero.is-day .hero-photo.day,
+.hero.is-night .hero-photo.night {
+  opacity: 0.34;
+}
+
+[data-theme='light'] .hero.is-day .hero-photo.day,
+[data-theme='light'] .hero.is-night .hero-photo.night {
+  opacity: 0.22;
+}
+
+/* before the script decides, show the daylight frame so the first paint is never empty */
+.hero:not(.is-day):not(.is-night) .hero-photo.day {
+  opacity: 0.34;
+}
+
+@media (max-width: 760px) {
+  .hero .hero-photo {
+    width: 100%;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 30%, transparent 62%);
+    mask-image: linear-gradient(180deg, #000 0, #000 30%, transparent 62%);
+  }
+}
+
+/* on phones the bell's photo credits sit at the top, clear of the floating menu */
+@media (max-width: 760px) {
+  .credits-pair {
+    top: 12px;
+    bottom: auto;
+    left: 14px;
+    right: 14px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .credits-pair .credit {
+    white-space: nowrap;
+  }
+}
+
+/* ripples need WebGL; without it the hint only mentions scrolling */
+.bell-hint .rip {
+  display: none;
+}
+
+.bell-stage.gl .bell-hint .rip {
+  display: inline;
+}
+
+@media (max-width: 760px) {
+  .credits-pair {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .credits-pair .credit {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 4px;
   }
 }
