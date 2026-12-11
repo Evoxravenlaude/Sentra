@@ -1,21 +1,31 @@
 /* ───────────── Sentra app ─────────────
-   Archivo (wide display, normal UI) + Geist Mono for data. Colours from themes.css. */
+   Plus Jakarta Sans + Geist Mono for data. Colours from themes.css. */
 
 @font-face {
-  font-family: 'Archivo';
-  src: url('/assets/fonts/archivo-latin-wdth-normal.woff2') format('woff2');
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-style: normal;
-  font-display: swap;
+  font-family: 'Jakarta Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold'), local('Roboto Bold');
+  font-weight: 650 900;
+  size-adjust: 100.5%;
+  ascent-override: 103.3%;
+  descent-override: 22.1%;
+  line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Archivo';
-  src: url('/assets/fonts/archivo-latin-wdth-italic.woff2') format('woff2');
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-style: italic;
+  font-family: 'Jakarta Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica'), local('Roboto');
+  font-weight: 100 649;
+  size-adjust: 105%;
+  ascent-override: 98.9%;
+  descent-override: 21.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2-variations'), url('/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -27,7 +37,7 @@
 }
 
 :root {
-  --sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1509,7 +1519,7 @@ details.more[open] summary svg {
 }
 
 .code .f {
-  color: #ccff00;
+  color: #b9a8ff;
 }
 
 .code .n {
@@ -1970,4 +1980,114 @@ details.more[open] summary svg {
   .site-btn {
     display: inline-grid;
   }
+}
+
+/* ═════════════ v5 · Sentra brand ═════════════ */
+.brand {
+  font: 800 16px/1 var(--sans);
+  letter-spacing: 0.12em;
+}
+
+.mark {
+  overflow: visible;
+}
+
+.splash-mark {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--glow) 70%, transparent));
+}
+
+.splash-mark .s1 {
+  animation: s1 1.6s var(--ease) infinite;
+}
+
+.splash-mark .s2 {
+  animation: s2 1.6s var(--ease) infinite;
+}
+
+@keyframes s1 {
+  0% {
+    transform: translate(16px, -16px);
+    opacity: 0;
+  }
+
+  40%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes s2 {
+  0% {
+    transform: translate(-16px, 16px);
+    opacity: 0;
+  }
+
+  40%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.splash-word {
+  font: 800 20px/1 var(--sans);
+  letter-spacing: 0.2em;
+}
+
+#splash {
+  background: radial-gradient(70% 50% at 50% 110%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 70%), var(--paper);
+}
+
+.h-wide {
+  letter-spacing: -0.03em;
+}
+
+/* press, flash, shimmer */
+button:active,
+.btn:active,
+a.nav-item:active,
+.tabbar a:active {
+  scale: 0.97;
+}
+
+button,
+.btn,
+.nav-item,
+.tabbar a {
+  transition-property: background, color, border-color, box-shadow, scale;
+}
+
+.flash-up {
+  animation: flash-up 0.9s ease-out;
+}
+
+.flash-down {
+  animation: flash-down 0.9s ease-out;
+}
+
+@keyframes flash-up {
+  0% {
+    background-color: color-mix(in srgb, var(--allow) 26%, transparent);
+  }
+}
+
+@keyframes flash-down {
+  0% {
+    background-color: color-mix(in srgb, var(--block) 26%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-mark .s1,
+  .splash-mark .s2 {
+    animation: none;
+  }
+}
+
+.btn.accent,
+.btn-accent {
+  box-shadow: 0 10px 30px -12px var(--glow);
 }

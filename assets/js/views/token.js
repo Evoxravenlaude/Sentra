@@ -77,6 +77,7 @@
         }
         const mid = Store.mid(t);
         $('tkPx').textContent = U.px(mid);
+        SI.flash($('tkPx'), mid);
         $('tkQuote').textContent = t.b != null ? `bid ${t.b.toFixed(2)} · ask ${t.k.toFixed(2)} · ${U.bps(t)}` : 'no quote';
         const pts = Store.history(sym);
         const closed = S.session().id === 'Closed';

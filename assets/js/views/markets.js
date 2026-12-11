@@ -57,13 +57,22 @@
         $('mkBody').innerHTML = shown.length ? shown.map(({ t, r }) => `
           <a class="row" role="row" href="/app/t/${t.s}">
             <span class="tk" role="cell">${U.logo(t, 32)}<span style="min-width:0"><b>${t.s}</b><small>${U.esc(t.n)}</small></span></span>
-            <span class="price" role="cell">${U.px(Store.mid(t))}</span>
+            <span class="price" role="cell" data-px="${t.s}">${U.px(Store.mid(t))}</span>
             <span class="spread" role="cell">${U.bps(t)}</span>
             <span role="cell">${SI.verdict(r.verdict, 18)}</span>
             <span role="cell"><button class="star" data-star="${t.s}" aria-pressed="${Store.isWatched(t.s)}" aria-label="${Store.isWatched(t.s) ? 'Remove ' + t.s + ' from' : 'Add ' + t.s + ' to'} watchlist">${Store.isWatched(t.s) ? SI.I.starOn : SI.I.star}</button></span>
           </a>`).join('')
           : `<div class="empty" style="padding:40px 16px">${SI.fig('unknown', 28)}<p style="margin:10px 0 0">Nothing matches. Try another filter.</p></div>`;
+        // prices that moved since the last poll flash green or red
+        el.querySelectorAll('[data-px]').forEach((c) => {
+          const m = Store.mid(d.bySym ? d.bySym[c.dataset.px] : d.tokens.find((x) => x.s === c.dataset.px));
+          const before = prevPx[c.dataset.px];
+          prevPx[c.dataset.px] = m;
+          if (before != null && m != null && before !== m && !reduceMotion) c.classList.add(m > before ? 'flash-up' : 'flash-down');
+        });
       }
+      const prevPx = {};
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const spreadOf = (t) => (t.b && t.k ? (t.k - t.b) / ((t.b + t.k) / 2) : 1);
 
       $('mkQ').addEventListener('input', (e) => { q = e.target.value; limit = 40; rows(); });

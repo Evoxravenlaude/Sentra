@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="en" data-palette="slate" data-theme="dark">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sentra</title>
+  <title>Sentra · Onchain market monitoring</title>
   <meta name="description" content="Live market status for every stock token: Allow, Warn or Block, with the reasons. Watchlist, alerts and a checker.">
-  <meta name="theme-color" content="#14171c">
+  <meta name="theme-color" content="#050409">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>!function(){var d=document.documentElement,p='slate',t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.palette=p||'slate';d.dataset.theme=t}()</script>
-  <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>!function(){var d=document.documentElement,t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s)t=s.t}catch(e){}if(t!=='light'&&t!=='dark')t='dark';d.dataset.theme=t}()</script>
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.robinhood.com">
   <link rel="stylesheet" href="/assets/css/themes.css">
@@ -23,8 +23,8 @@
 <body>
   <div id="splash" aria-hidden="true">
     <div class="splash-in">
-      <svg class="splash-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="half" d="M12 1.6a10.4 10.4 0 0 0 0 20.8z" fill="currentColor"/><circle class="eye" cx="16.2" cy="10.4" r="2.3"/></svg>
-      <div class="splash-word">Sentra</div>
+      <svg class="splash-mark" viewBox="0 0 100 100"><g fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path class="s1" d="M54 8H94L73 29H50L37 42L49 54H8Z"/><path class="s2" d="M46 92H6L27 71H50L63 58L51 46H92Z"/></g></svg>
+      <div class="splash-word">SENTRA</div>
       <div class="splash-bar"><i></i></div>
       <div class="splash-steps" id="splashStep">Starting</div>
     </div>
