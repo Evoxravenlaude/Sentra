@@ -49,7 +49,8 @@
   }
 
   function create(el) {
-    el.innerHTML = '<div class="board-head"><span>TOKEN</span><span>PRICE</span><span>STATUS</span><span>REASON BITS</span><span>VERDICT</span></div>';
+    el.innerHTML = '<div class="board-head"><span>TOKEN</span><span>PRICE</span><span>STATUS</span><span>REASON BITS</span><span>VERDICT</span></div>'
+      + Array.from({ length: 6 }, () => '<div class="board-row board-skel"><span class="skel" style="width:120px"></span><span class="skel" style="width:70px"></span><span class="skel" style="width:160px"></span><span class="skel" style="width:90px"></span><span class="skel" style="width:70px"></span></div>').join('');
     const rows = new Map();
     let visibleRows = [];
 
@@ -72,7 +73,7 @@
       render(tokens, condFor) {
         const counts = { Allow: 0, Warn: 0, Block: 0 };
         const frag = document.createDocumentFragment();
-        visibleRows = tokens.map(rowFor);
+        visibleRows = tokens.map((t) => { const r = rowFor(t); r.tok = t; return r; });
         visibleRows.forEach((r, i) => {
           frag.append(r.row);
           const cond = condFor(r.tok);
@@ -83,6 +84,7 @@
           if (key !== r.last) { setTimeout(() => setFlaps(r.st, label(res), tone), Math.min(i, 20) * 50); r.last = key; }
           const mid = window.SentraMarket.mid(r.tok);
           r.px.textContent = r.tok.fake ? '—' : mid != null ? '$' + mid.toFixed(2) : '—';
+          if (!r.tok.fake) window.SI.flash(r.px, mid);
           r.bits.textContent = res.bits ? `${res.bits} · ${res.reasons.map((b) => b.name).join(' ')}` : '0';
           r.bits.title = r.bits.textContent;
           if (r.vd.dataset.k !== tone) { r.vd.dataset.k = tone; r.vd.innerHTML = `<span class="vchip v-${tone} on-dark">${window.SI.fig(tone, 18)}<b>${res.verdict}</b></span>`; }

@@ -22,17 +22,13 @@
   let moment = 'live', query = '', showAll = false;
   const seg = $('timeSeg');
   MOMENTS.forEach(([id, label]) => {
-    const b = document.createElement('button');
-    b.textContent = label; b.dataset.id = id;
+    let b = seg.querySelector(`[data-id="${id}"]`);
+    if (!b) { b = document.createElement('button'); b.textContent = label; b.dataset.id = id; seg.append(b); }
     b.setAttribute('aria-pressed', id === moment);
     b.onclick = () => { moment = id; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); render(); };
-    seg.append(b);
   });
   $('boardSearch').addEventListener('input', (e) => { query = e.target.value.trim().toUpperCase(); render(); });
   $('moreBtn').addEventListener('click', () => { showAll = !showAll; $('moreBtn').querySelector('span').textContent = showAll ? 'Show top 20' : 'Show all tokens'; render(); });
-  const mq = matchMedia('(max-width: 760px)');
-  const lay = () => { $('boardTools').style.gridTemplateColumns = mq.matches ? 'minmax(0,1fr)' : 'minmax(0,1.3fr) minmax(0,1fr)'; };
-  mq.addEventListener('change', lay); lay();
 
   function render() {
     const d = M.data;
