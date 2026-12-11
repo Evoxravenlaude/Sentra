@@ -9,27 +9,23 @@
   const REPO = CONFIG.repo || 'https://github.com/Evoxravenlaude/Stock-Hours-Guard';
   const CONTACT = CONFIG.contact || '';
 
-  /* ── themes (Hood Names palettes) ── */
-  const PALETTES = {"slate":{"name":"Slate","note":"Cool slate with a neon edge. The default.","dark":{"bar":"#14171c","accent":"#ccff00"},"light":{"bar":"#e7e9ec","accent":"#ccff00"}},"brass":{"name":"Brass","note":"Ivory and brass on oat by day, espresso by night. The quietest.","dark":{"bar":"#1b1511","accent":"#d9b98a"},"light":{"bar":"#efe8dc","accent":"#2b1f17"}},"enamel":{"name":"Enamel blue","note":"Blue enamel, like an old European street sign.","dark":{"bar":"#0b1030","accent":"#ccff00"},"light":{"bar":"#e9eef7","accent":"#ccff00"}},"claret":{"name":"Claret","note":"Deep claret with gold lettering, like an old shopfront.","dark":{"bar":"#180c10","accent":"#e2c27e"},"light":{"bar":"#f2ece5","accent":"#5c1f2c"}},"onyx":{"name":"Onyx","note":"Black, white and neon. The loudest.","dark":{"bar":"#050505","accent":"#ccff00"},"light":{"bar":"#f2f2f2","accent":"#ccff00"}}};
-
-  function applyTheme(p, t, save) {
-    if (!PALETTES[p]) p = 'slate';
+  /* ── theme: the Sentra brand, night or day ── */
+  const BAR = { dark: '#050409', light: '#f4f2fb' };
+  function applyTheme(t, save) {
     if (t !== 'light' && t !== 'dark') t = 'dark';
-    root.dataset.palette = p;
     root.dataset.theme = t;
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta); }
-    meta.content = PALETTES[p][t].bar;
-    if (save) { try { localStorage.setItem('sentra-theme', JSON.stringify({ p, t })); } catch (e) { /* private mode */ } }
-    document.dispatchEvent(new CustomEvent('sentra:theme', { detail: { p, t } }));
+    meta.content = BAR[t];
+    if (save) { try { localStorage.setItem('sentra-theme', JSON.stringify({ t })); } catch (e) { /* private mode */ } }
+    document.dispatchEvent(new CustomEvent('sentra:theme', { detail: { t } }));
   }
-  applyTheme(root.dataset.palette, root.dataset.theme, false);
+  applyTheme(root.dataset.theme, false);
 
-  const MARK = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 1.6a10.4 10.4 0 0 0 0 20.8z" fill="currentColor"/><circle class="eye" cx="16.2" cy="10.4" r="2.3"/></svg>';
+  const MARK = window.SI.MARK;
   window.SentraMark = MARK;
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
   const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
-  const PAINT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.6" fill="currentColor"/><circle cx="12" cy="7.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="10" r="1.6" fill="currentColor"/><path d="M12 21c-1.5 0-2-1-2-2s1-2 2.5-2H15a6 6 0 0 0 6-6"/></svg>';
 
   const LINKS = [
     ['home', '/', 'Home'],
@@ -40,23 +36,17 @@
   ];
   const TITLES = { '/': 'Home', '/how': 'How it works', '/playground': 'Playground', '/board': 'Live board', '/developers': 'Docs', '/app': 'Sentra app' };
 
-  /* ── nav ── */
+  /* ── nav: a header at the top of the page, then a floating dock once it scrolls away ── */
+  const here = LINKS.find(([id]) => id === page);
   const nav = document.createElement('nav');
   nav.className = 'nav';
   nav.setAttribute('aria-label', 'Main');
   nav.innerHTML = `
-    <a class="brand" href="/" aria-label="Sentra home">${MARK}<span>Sentra</span></a>
+    <a class="brand" href="/" aria-label="Sentra home">${MARK}<span>SENTRA</span></a>
     <ul class="nav-links">${LINKS.map(([id, href, label]) => `<li><a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}<li class="menu-only"><a href="/app">Open the app →</a></li></ul>
     <button class="icon-btn" id="modeBtn" aria-label="Switch day or night"></button>
-    <button class="icon-btn" id="paintBtn" aria-label="Choose colours" aria-expanded="false" aria-controls="themePop">${PAINT}</button>
     <a class="btn accent nav-app" href="/app"><span>Open app</span></a>
-    <button class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 6h14M2 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <div class="theme-pop" id="themePop" role="dialog" aria-label="Colours">
-      <h4 class="eyebrow">Setting</h4>
-      <div class="daynight"><button data-t="light">${'Day'}</button><button data-t="dark">Night</button></div>
-      <h4 class="eyebrow">Colour</h4>
-      <div class="swatches">${Object.entries(PALETTES).map(([id, p]) => `<button class="swatch" data-p="${id}"><span class="chip" style="background:${p.dark.bar}"><i style="background:${p.dark.accent}"></i></span><span><b>${p.name}</b><small>${p.note}</small></span></button>`).join('')}</div>
-    </div>`;
+    <button class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 6h14M2 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`;
   document.body.prepend(nav);
   const skip = document.createElement('a');
   skip.className = 'skip'; skip.href = '#main'; skip.textContent = 'Skip to content';
@@ -66,64 +56,95 @@
   menuBtn.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
     menuBtn.setAttribute('aria-expanded', open);
-    pop.classList.remove('open');
   });
-  const pop = nav.querySelector('#themePop');
-  const paintBtn = nav.querySelector('#paintBtn');
   const modeBtn = nav.querySelector('#modeBtn');
-  function syncThemeUI() {
-    modeBtn.innerHTML = root.dataset.theme === 'dark' ? SUN : MOON;
-    pop.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === root.dataset.theme));
-    pop.querySelectorAll('[data-p]').forEach((b) => {
-      b.setAttribute('aria-pressed', b.dataset.p === root.dataset.palette);
-      const pal = PALETTES[b.dataset.p][root.dataset.theme];
-      b.querySelector('.chip').style.background = pal.bar;
-      b.querySelector('.chip i').style.background = pal.accent;
-    });
-  }
+  function syncThemeUI() { modeBtn.innerHTML = root.dataset.theme === 'dark' ? SUN : MOON; }
   syncThemeUI();
-  function setTheme(p, t) {
-    const go = () => { applyTheme(p, t, true); syncThemeUI(); };
+  function setTheme(t) {
+    const go = () => { applyTheme(t, true); syncThemeUI(); };
     if (document.startViewTransition && !reduce) document.startViewTransition(go); else go();
   }
-  modeBtn.addEventListener('click', () => setTheme(root.dataset.palette, root.dataset.theme === 'dark' ? 'light' : 'dark'));
-  paintBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const open = pop.classList.toggle('open');
-    paintBtn.setAttribute('aria-expanded', open);
-    nav.classList.remove('open');
-  });
-  pop.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const t = e.target.closest('[data-t]'); const p = e.target.closest('[data-p]');
-    if (t) setTheme(root.dataset.palette, t.dataset.t);
-    if (p) setTheme(p.dataset.p, root.dataset.theme);
-  });
-  document.addEventListener('click', () => { pop.classList.remove('open'); paintBtn.setAttribute('aria-expanded', 'false'); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { pop.classList.remove('open'); nav.classList.remove('open'); } });
+  modeBtn.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
 
-  /* ── footer: a closing call to action and links; the details live in the docs ── */
+  /* dock: the page links stay under the thumb; it steps aside when the closing call to action is on screen */
+  const dock = document.createElement('div');
+  dock.className = 'dock';
+  dock.innerHTML = `
+    <nav class="dock-bar" aria-label="Pages">
+      <a class="dock-mark" href="/" aria-label="Sentra home">${MARK}</a>
+      <div class="dock-links">${LINKS.map(([id, href, label]) => `<a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a>`).join('')}<i class="dock-ind" aria-hidden="true"></i></div>
+      <button class="dock-here" aria-expanded="false" aria-controls="dockSheet">${here ? here[2] : 'Pages'}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <a class="btn accent dock-app" href="/app"><span>Open app</span></a>
+    </nav>
+    <div class="dock-sheet" id="dockSheet">${LINKS.map(([id, href, label]) => `<a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</div>`;
+  document.body.append(dock);
+  const dockHere = dock.querySelector('.dock-here');
+  dockHere.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = dock.classList.toggle('sheet');
+    dockHere.setAttribute('aria-expanded', open);
+  });
+  document.addEventListener('click', (e) => { if (!dock.contains(e.target)) { dock.classList.remove('sheet'); dockHere.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { nav.classList.remove('open'); dock.classList.remove('sheet'); } });
+  function placeInd() {
+    const cur = dock.querySelector('.dock-links a[aria-current]');
+    const ind = dock.querySelector('.dock-ind');
+    if (!cur) { ind.style.opacity = 0; return; }
+    ind.style.width = cur.offsetWidth + 'px';
+    ind.style.transform = `translateX(${cur.offsetLeft}px)`;
+  }
+  dock.querySelectorAll('.dock-links a').forEach((a) => {
+    a.addEventListener('pointerenter', () => { const ind = dock.querySelector('.dock-ind'); ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; });
+  });
+  dock.querySelector('.dock-links').addEventListener('pointerleave', placeInd);
+  document.fonts && document.fonts.ready.then(placeInd);
+  addEventListener('resize', placeInd, { passive: true });
+  placeInd();
+  let navGone = false, ctaShown = false;
+  const syncDock = () => dock.classList.toggle('show', navGone && !ctaShown);
+  new IntersectionObserver(([e]) => { navGone = !e.isIntersecting; syncDock(); }, { rootMargin: '-40px 0px 0px 0px' }).observe(nav);
+
+  /* ── footer: the closing line counts down to the next bell; details live in the docs ── */
   const foot = document.createElement('footer');
   foot.className = 'foot';
   foot.innerHTML = `
     <div class="wrap">
       <div class="foot-cta">
         <div>
-          <h2 class="wide lg">The chain never sleeps.</h2>
-          <p class="thin lg" style="margin-top:6px">Your contract shouldn't trade blind.</p>
+          <p class="eyebrow" id="footWhen">Onchain market monitoring</p>
+          <h2 class="wide lg" style="margin-top:12px" id="footCount">The chain never sleeps.</h2>
+          <p class="thin lg" style="margin-top:4px">Your contract shouldn't trade blind.</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <a class="btn accent" href="/playground"><span>Run a check <span class="arrow">→</span></span></a>
           <a class="btn ghost" href="/app"><span>Open the app</span></a>
         </div>
       </div>
-      <div class="foot-word" aria-hidden="true">sentra<span>.</span></div>
+      <div class="foot-word" aria-hidden="true">SENTRA</div>
       <div class="foot-row">
         <nav aria-label="Footer">${LINKS.map(([, href, label]) => `<a href="${href}">${label}</a>`).join('')}<a href="/app">App</a><a href="/developers#legal">Legal</a><a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a></nav>
         <small>© ${new Date().getFullYear()} Sentra</small>
       </div>
     </div>`;
   document.body.append(foot);
+  new IntersectionObserver(([e]) => { ctaShown = e.isIntersecting; syncDock(); }, { threshold: 0.15 }).observe(foot.querySelector('.foot-cta'));
+
+  function untilText(ms) {
+    const m = Math.max(1, Math.round(ms / 60000));
+    const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    if (d) return `${d}d ${h}h`;
+    return h ? `${h}h ${mm}m` : `${mm}m`;
+  }
+  window.SentraUntil = untilText;
+  function footTick() {
+    const n = window.Sentra.nextBell(new Date());
+    if (!n) return;
+    const el = foot.querySelector('#footCount');
+    el.textContent = `NYSE ${n.kind} in ${untilText(n.at - Date.now())}.`;
+    foot.querySelector('#footWhen').textContent = `${n.kind === 'opens' ? 'Opening' : 'Closing'} bell · ${n.at.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} your time`;
+  }
+  footTick();
+  setInterval(footTick, 30000);
 
   /* ── reveal on scroll ── */
   const io = new IntersectionObserver((entries) => {
@@ -234,22 +255,22 @@
   figs();
   window.SentraFigs = figs;
 
-  /* ── intro: once per visit, the mark turns while the market loads ── */
+  /* ── intro: once per visit, the two halves of the mark meet while the market loads ── */
   const firstVisit = !sessionStorage.getItem('sentra-seen');
   try { sessionStorage.setItem('sentra-seen', '1'); } catch (e) { /* ignore */ }
   if (firstVisit && !reduce && !document.prerendering) {
     const intro = document.createElement('div');
     intro.id = 'intro';
     intro.setAttribute('aria-hidden', 'true');
-    intro.innerHTML = `<div><svg class="intro-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="half" d="M12 1.6a10.4 10.4 0 0 0 0 20.8z" fill="currentColor"/><circle class="eye" cx="16.2" cy="10.4" r="2.3"/></svg><div class="intro-word"><span>Sentra</span></div><div class="intro-count" id="introCount">reading the market</div></div>`;
+    intro.innerHTML = `<div class="intro-in"><div class="intro-orb">${MARK}<i class="intro-ring"></i></div><div class="intro-word"><span>SENTRA</span></div><div class="intro-count" id="introCount">reading the market</div></div>`;
     document.body.append(intro);
     const t0 = performance.now();
     let gone = false;
     const end = () => {
       if (gone) return; gone = true;
-      setTimeout(() => { intro.classList.add('out'); setTimeout(() => intro.remove(), 900); }, Math.max(0, 750 - (performance.now() - t0)));
+      setTimeout(() => { intro.classList.add('out'); setTimeout(() => intro.remove(), 900); }, Math.max(0, 1100 - (performance.now() - t0)));
     };
-    setTimeout(end, 1800);
+    setTimeout(end, 2200);
     window.SentraMarket.subscribe((d, st) => { if (d) { const c = intro.querySelector('#introCount'); if (c) c.textContent = d.count + ' stock tokens checked'; } if (d || st === 'error') end(); });
   }
 
@@ -278,7 +299,7 @@
     const there = url.pathname.replace(/\.html$/, '') || '/';
     if (there === here) return; // same-page anchors scroll normally
     e.preventDefault();
-    nav.classList.remove('open');
+    nav.classList.remove('open'); dock.classList.remove('sheet');
     txTitle.textContent = TITLES[there.startsWith('/app') ? '/app' : there] || '';
     try { sessionStorage.setItem('sentra-tx', here); } catch (err) { /* ignore */ }
     tx.className = 'enter';
