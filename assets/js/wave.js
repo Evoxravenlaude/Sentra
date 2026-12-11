@@ -10,10 +10,19 @@
   let w = 0, h = 0, dpr = 1, on = false, raf = 0, last = 0, t0 = performance.now();
   let col = '123,92,255', glow = '74,36,255';
 
+  // the wave takes the palette's accent: violet for Sentra, lime or brass or gold for the others
+  function rgbOf(name, fallback) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const x = document.createElement('canvas').getContext('2d');
+    x.fillStyle = fallback; x.fillStyle = v || fallback;
+    const m = x.fillStyle.match(/^#([0-9a-f]{6})$/i);
+    if (m) { const n = parseInt(m[1], 16); return `${n >> 16},${(n >> 8) & 255},${n & 255}`; }
+    const r = x.fillStyle.match(/[\d.]+/g);
+    return r ? r.slice(0, 3).join(',') : '123,92,255';
+  }
   function readColours() {
-    const light = document.documentElement.dataset.theme === 'light';
-    col = light ? '91,61,245' : '123,92,255';
-    glow = light ? '123,92,255' : '74,36,255';
+    col = rgbOf('--accent', '#7b5cff');
+    glow = col;
   }
 
   function size() {
@@ -76,9 +85,13 @@
   }
   function stop() { on = false; cancelAnimationFrame(raf); }
 
-  readColours(); size(); draw(performance.now());
-  addEventListener('resize', () => { size(); draw(performance.now()); }, { passive: true });
-  document.addEventListener('sentra:theme', () => { readColours(); draw(performance.now()); });
-  new IntersectionObserver(([e]) => (e.isIntersecting && !document.hidden ? start() : stop())).observe(c);
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  // the first frame waits for the page to settle, so the wave never competes with the content for the main thread
+  let primed = false;
+  const prime = () => { if (primed) return; primed = true; readColours(); size(); draw(performance.now()); if (seen) start(); };
+  let seen = false;
+  addEventListener('load', () => (window.requestIdleCallback ? requestIdleCallback(prime, { timeout: 1500 }) : setTimeout(prime, 300)), { once: true });
+  addEventListener('resize', () => { if (primed) { size(); draw(performance.now()); } }, { passive: true });
+  document.addEventListener('sentra:theme', () => { if (primed) { readColours(); draw(performance.now()); } });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!primed) return; if (seen && !document.hidden) start(); else stop(); }).observe(c);
+  document.addEventListener('visibilitychange', () => { if (!primed) return; if (document.hidden) stop(); else if (seen) start(); });
 })();
