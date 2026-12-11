@@ -165,15 +165,15 @@
   svg.innerHTML = `
     ${NODES.map((n, i) => `<path id="ln${i}" d="M${n.x} ${n.y + 30} Q ${(n.x + G.x) / 2} ${(n.y + G.y) / 2 - 10} ${G.x} ${G.y - 46}" fill="none" stroke="rgba(244,245,247,.3)" stroke-width="2" stroke-dasharray="4 6"/>`).join('')}
     ${NODES.map((n, i) => `<circle id="pulse${i}" r="5" fill="#1f9d55"/>`).join('')}
-    ${NODES.map((n, i) => `<g class="qnode" id="qn${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="Toggle ${n.n} sentinel">
-       <circle cx="${n.x}" cy="${n.y}" r="30" fill="#14171c" stroke="#1f9d55" stroke-width="2.5" id="qc${i}"/>
+    ${NODES.map((n, i) => `<g class="qnode" id="qn${i}" style="cursor:pointer" tabindex="0" role="button">
+       <circle cx="${n.x}" cy="${n.y}" r="30" fill="#0d0b16" stroke="#1f9d55" stroke-width="2.5" id="qc${i}"/>
       <path d="M${n.x - 18} ${n.y} h8 l4 -9 l5 18 l4 -9 h15" fill="none" stroke="#1f9d55" stroke-width="2" id="qh${i}"/>
       <text x="${n.x}" y="${n.y + 54}" text-anchor="middle" fill="#f4f5f7" font-family="Geist Mono" font-size="13">${n.n}</text>
       <text x="${n.x}" y="${n.y + 72}" text-anchor="middle" fill="rgba(244,245,247,.6)" font-family="Geist Mono" font-size="11" id="qs${i}">alive</text>
     </g>`).join('')}
-    <rect x="${G.x - 110}" y="${G.y - 46}" width="220" height="92" rx="22" fill="#f4f5f7"/>
-    <text x="${G.x}" y="${G.y - 12}" text-anchor="middle" fill="#14171c" font-family="Geist Mono" font-size="13" font-weight="600">sentra</text>
-    <text x="${G.x}" y="${G.y + 20}" text-anchor="middle" fill="#14171c" font-family="Archivo" font-weight="800" font-stretch="125%" font-size="26" id="qVerdict">Allow · 3/3</text>`;
+    <rect x="${G.x - 110}" y="${G.y - 46}" width="220" height="92" rx="22" fill="#f5f3ff"/>
+    <text x="${G.x}" y="${G.y - 12}" text-anchor="middle" fill="#050409" font-family="Geist Mono" font-size="13" font-weight="600">SENTRA</text>
+    <text x="${G.x}" y="${G.y + 20}" text-anchor="middle" fill="#050409" font-family="Plus Jakarta Sans" font-weight="800" font-size="26" id="qVerdict">Allow · 3/3</text>`;
   const len = NODES.map((_, i) => $('ln' + i).getTotalLength());
   NODES.forEach((_, i) => {
     const g = $('qn' + i);
@@ -202,7 +202,7 @@
     const alive = silent.filter((x) => !x).length;
     const v = $('qVerdict');
     v.textContent = `${res.verdict} · ${alive}/3`;
-    v.setAttribute('fill', res.verdict === 'Block' ? '#c0261a' : '#14171c');
+    v.setAttribute('fill', res.verdict === 'Block' ? '#c0261a' : '#050409');
   }
   paint();
   (function pulses(now) {
@@ -224,7 +224,7 @@
   ];
   if (Math.random() > 0.5) CARDS.reverse();
   $('copycat').innerHTML = CARDS.map((c, i) => `
-    <div class="cc-card" data-i="${i}" tabindex="0" role="button" aria-label="Scan NVDA at ${c.ad}">
+    <div class="cc-card" data-i="${i}" tabindex="0" role="button">
       <div class="scan"></div>
       <div style="display:flex;justify-content:space-between;align-items:center">
         <span class="eyebrow">Stock token</span>
@@ -249,4 +249,81 @@
     el.addEventListener('click', go);
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
+
+  /* ───────── pinned scroll scenes: the page plays them as you scroll, and rewinds when you scroll back ───────── */
+  const scenes = [];
+  function progress(el) {
+    const r = el.getBoundingClientRect();
+    const span = r.height - innerHeight;
+    return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1;
+  }
+
+  // one week as a clock face: 336 half-hour ticks, Monday at the top, coloured by the verdict a healthy token gets
+  const weekSvg = $('weekSvg');
+  if (weekSvg) {
+    const slots = S.weekProfile();
+    const hours = { Allow: 0, Warn: 0, Block: 0 };
+    slots.forEach((x) => { hours[x.verdict] += 0.5; });
+    const half = (n) => (n % 1 ? `${Math.floor(n)}½` : String(n));
+    const C = 200, R1 = 160, R2 = 190;
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    weekSvg.innerHTML = slots.map((x, i) => {
+      const a = (i / slots.length) * Math.PI * 2 - Math.PI / 2;
+      const day = i % 48 === 0;
+      const r1 = day ? R1 - 10 : R1;
+      return `<line x1="${(C + Math.cos(a) * r1).toFixed(1)}" y1="${(C + Math.sin(a) * r1).toFixed(1)}" x2="${(C + Math.cos(a) * R2).toFixed(1)}" y2="${(C + Math.sin(a) * R2).toFixed(1)}"/>`;
+    }).join('') + DAYS.map((d, k) => {
+      const a = ((k + 0.5) / 7) * Math.PI * 2 - Math.PI / 2;
+      return `<text x="${(C + Math.cos(a) * 132).toFixed(1)}" y="${(C + Math.sin(a) * 132 + 4).toFixed(1)}" text-anchor="middle">${d}</text>`;
+    }).join('');
+    const lines = [...weekSvg.querySelectorAll('line')];
+    const COL = { Allow: 'var(--allow)', Warn: 'var(--warn)', Block: 'var(--block)' };
+    $('weekLegend').innerHTML = [['Allow', 'regular hours'], ['Warn', 'extended hours'], ['Block', 'feed gone stale']]
+      .map(([v, why]) => `<li><i style="background:${COL[v]}"></i>${v} · ${half(hours[v])} h · ${why}</li>`).join('');
+    let lastQ = -1;
+    scenes.push({
+      el: $('week'),
+      draw(p) {
+        // first 15% holds on Wall Street's hours; then the rest of the week fills in clockwise
+        const q = reduce ? 1 : Math.min(1, Math.max(0, (p - 0.15) / 0.7));
+        if (Math.abs(q - lastQ) < 0.002) return;
+        lastQ = q;
+        const upto = Math.round(q * slots.length);
+        let extra = 0;
+        slots.forEach((x, i) => {
+          const shown = x.verdict === 'Allow' || i < upto;
+          lines[i].style.stroke = shown ? COL[x.verdict] : 'var(--line)';
+          if (i < upto && x.verdict !== 'Allow') extra += 0.5;
+        });
+        $('weekNum').textContent = half(Math.round((hours.Allow + extra) * 2) / 2);
+        $('weekPre').textContent = q > 0 ? 'Sentra answers' : 'Wall Street is open';
+      },
+    });
+  }
+
+  // three answers light up one at a time
+  const answers = [...document.querySelectorAll('.answer')];
+  if (answers.length) {
+    scenes.push({
+      el: $('answers'),
+      draw(p) {
+        const n = reduce ? 3 : Math.min(3, 1 + Math.floor(p * 3.2));
+        answers.forEach((a, i) => a.classList.toggle('on', i < n));
+      },
+    });
+  }
+
+  let ticking = false;
+  function frame() {
+    ticking = false;
+    for (const sc of scenes) {
+      const r = sc.el.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > innerHeight + 50) continue;
+      sc.draw(progress(sc.el));
+    }
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll, { passive: true });
+  scenes.forEach((sc) => sc.draw(progress(sc.el)));
 })();

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-palette="slate" data-theme="dark">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How it works · Sentra</title>
   <meta name="description" content="Scrub through a weekend and watch the verdict change. Six sources, three sentinels, one call.">
-  <meta name="theme-color" content="#14171c">
+  <meta name="theme-color" content="#050409">
   <meta property="og:type" content="website">
   <meta property="og:title" content="How it works · Sentra">
   <meta property="og:description" content="Scrub through a weekend and watch the verdict change. Six sources, three sentinels, one call.">
@@ -15,10 +15,9 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/assets/icon-192.png">
-  <script>!function(){var d=document.documentElement,p='slate',t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.palette=p||'slate';d.dataset.theme=t}()</script>
+  <script>!function(){var d=document.documentElement,t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s)t=s.t}catch(e){}if(t!=='light'&&t!=='dark')t='dark';d.dataset.theme=t}()</script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app*"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
-  <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/archivo-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
   <link rel="dns-prefetch" href="https://cdn.robinhood.com">
@@ -44,8 +43,8 @@
       <div class="scrub">
         <div class="scrub-top">
           <div>
-            <p class="eyebrow" id="scrubWhen">…</p>
-            <p class="say" id="scrubSay">…</p>
+            <p class="eyebrow" id="scrubWhen">Fri 3:30 PM ET · Regular hours</p>
+            <p class="say" id="scrubSay">Bell to bell. Trade as normal.</p>
           </div>
           <div style="text-align:right">
             <span class="vchip big" id="scrubStamp"></span>
@@ -60,6 +59,24 @@
             <button class="btn accent" id="scrubPlay"><span>▶ Play the weekend</span></button>
             <span class="mono" style="font-size:12px;color:var(--faint)">Sessions and bits come from the real NYSE calendar and the contract's rules. The price path is a model, scaled to <span id="scrubBase">NVDA's live price</span>.</span>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="week" aria-label="One week of verdicts">
+    <div class="scene-pin">
+      <div class="wrap week-grid">
+        <div>
+          <p class="eyebrow">One week</p>
+          <h2 class="wide lg" style="margin-top:14px">Markets close.</h2>
+          <p class="thin lg" style="margin-top:4px">The chain doesn't.</p>
+          <p class="lede" style="margin-top:20px">Wall Street trades 32½ hours a week. Stock tokens trade all 168. Sentra answers for every one of them.</p>
+          <ul class="week-legend" id="weekLegend"></ul>
+        </div>
+        <div class="week-ring">
+          <svg viewBox="0 0 400 400" id="weekSvg" role="img" aria-label="A week of Sentra verdicts around a clock face"></svg>
+          <div class="week-center"><span class="week-pre" id="weekPre">Wall Street is open</span><span class="week-num" id="weekNum">32½</span><span class="week-post">hours a week</span></div>
         </div>
       </div>
     </div>
@@ -111,11 +128,16 @@
     </div>
   </section>
 
-  <section class="cv" style="padding-bottom:clamp(72px,11vw,150px)">
-    <div class="wrap grid-3">
-      <article class="card reveal"><span data-fig="allow" data-size="36"></span><h3>Allow · no reasons set</h3><p>Bits are zero. The market is open, the feed is fresh and the quote sits on the reference.</p></article>
-      <article class="card reveal"><span data-fig="warn" data-size="36"></span><h3>Warn · soft reasons only</h3><p>Closed, extended hours, a pending corporate action or a stale status. You decide what Warn means: smaller size, wider spread, or wait.</p></article>
-      <article class="card reveal"><span data-fig="block" data-size="36"></span><h3>Block · any hard reason</h3><p>Halt, stale or invalid feed, paused oracle, off-reference quote, lost quorum or an unknown token. Guarded contracts revert.</p></article>
+  <section class="scene scene-short" id="answers" aria-label="The three answers">
+    <div class="scene-pin">
+      <div class="wrap">
+        <p class="eyebrow" style="text-align:center;margin-bottom:26px">Every call returns one of three</p>
+        <div class="answers">
+          <div class="answer" data-i="0"><span data-fig="allow" data-size="64" class="fig" style="--s:64px"></span><b class="aw" style="color:var(--allow)">Allow</b><p>No reasons set. Open market, fresh feed, quote on the reference.</p></div>
+          <div class="answer" data-i="1"><span data-fig="warn" data-size="64" class="fig" style="--s:64px"></span><b class="aw" style="color:var(--warn)">Warn</b><p>Soft reasons only. Extended hours, a split coming, a slow status.</p></div>
+          <div class="answer" data-i="2"><span data-fig="block" data-size="64" class="fig" style="--s:64px"></span><b class="aw" style="color:var(--block)">Block</b><p>Any hard reason. Halted, stale, paused, off-reference or a copy.</p></div>
+        </div>
+      </div>
     </div>
   </section>
 
