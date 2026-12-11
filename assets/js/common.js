@@ -9,21 +9,25 @@
   const REPO = CONFIG.repo || 'https://github.com/Evoxravenlaude/Stock-Hours-Guard';
   const CONTACT = CONFIG.contact || '';
 
-  /* ── theme: the Sentra brand, night or day ── */
-  const BAR = { dark: '#050409', light: '#f4f2fb' };
-  function applyTheme(t, save) {
+  /* ── themes: the Sentra brand by default, with the five Hood Names palettes as options ── */
+  const PALETTES = {"sentra": {"name": "Sentra", "note": "Black and violet, from the brand. The default.", "dark": {"bar": "#050409", "accent": "#6b4bff"}, "light": {"bar": "#f4f2fb", "accent": "#5b3df5"}}, "slate": {"name": "Slate", "note": "Cool slate with a neon edge.", "dark": {"bar": "#14171c", "accent": "#ccff00"}, "light": {"bar": "#e7e9ec", "accent": "#ccff00"}}, "brass": {"name": "Brass", "note": "Ivory and brass on oat by day, espresso by night. The quietest.", "dark": {"bar": "#1b1511", "accent": "#d9b98a"}, "light": {"bar": "#efe8dc", "accent": "#2b1f17"}}, "enamel": {"name": "Enamel blue", "note": "Blue enamel, like an old European street sign.", "dark": {"bar": "#0b1030", "accent": "#ccff00"}, "light": {"bar": "#e9eef7", "accent": "#ccff00"}}, "claret": {"name": "Claret", "note": "Deep claret with gold lettering, like an old shopfront.", "dark": {"bar": "#180c10", "accent": "#e2c27e"}, "light": {"bar": "#f2ece5", "accent": "#5c1f2c"}}, "onyx": {"name": "Onyx", "note": "Black, white and neon. The loudest.", "dark": {"bar": "#050505", "accent": "#ccff00"}, "light": {"bar": "#f2f2f2", "accent": "#ccff00"}}};
+
+  function applyTheme(p, t, save) {
+    if (!PALETTES[p]) p = 'sentra';
     if (t !== 'light' && t !== 'dark') t = 'dark';
+    root.dataset.palette = p;
     root.dataset.theme = t;
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta); }
-    meta.content = BAR[t];
-    if (save) { try { localStorage.setItem('sentra-theme', JSON.stringify({ t })); } catch (e) { /* private mode */ } }
-    document.dispatchEvent(new CustomEvent('sentra:theme', { detail: { t } }));
+    meta.content = PALETTES[p][t].bar;
+    if (save) { try { localStorage.setItem('sentra-theme', JSON.stringify({ p, t })); } catch (e) { /* private mode */ } }
+    document.dispatchEvent(new CustomEvent('sentra:theme', { detail: { p, t } }));
   }
-  applyTheme(root.dataset.theme, false);
+  applyTheme(root.dataset.palette, root.dataset.theme, false);
 
   const MARK = window.SI.MARK;
   window.SentraMark = MARK;
+  const PAINT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.6" fill="currentColor"/><circle cx="12" cy="7.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="10" r="1.6" fill="currentColor"/><path d="M12 21c-1.5 0-2-1-2-2s1-2 2.5-2H15a6 6 0 0 0 6-6"/></svg>';
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
   const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 
@@ -45,26 +49,59 @@
     <a class="brand" href="/" aria-label="Sentra home">${MARK}<span>SENTRA</span></a>
     <ul class="nav-links">${LINKS.map(([id, href, label]) => `<li><a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}<li class="menu-only"><a href="/app">Open the app →</a></li></ul>
     <button class="icon-btn" id="modeBtn" aria-label="Switch day or night"></button>
+    <button class="icon-btn" id="paintBtn" aria-label="Choose colours" aria-expanded="false" aria-controls="themePop">${PAINT}</button>
     <a class="btn accent nav-app" href="/app"><span>Open app</span></a>
-    <button class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 6h14M2 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`;
+    <button class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 6h14M2 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <div class="theme-pop" id="themePop" role="dialog" aria-label="Colours">
+      <h4 class="eyebrow">Setting</h4>
+      <div class="daynight"><button data-t="light">Day</button><button data-t="dark">Night</button></div>
+      <h4 class="eyebrow">Colour</h4>
+      <div class="swatches">${Object.entries(PALETTES).map(([id, p]) => `<button class="swatch" data-p="${id}"><span class="chip" style="background:${p.dark.bar}"><i style="background:${p.dark.accent}"></i></span><span><b>${p.name}</b><small>${p.note}</small></span></button>`).join('')}</div>
+    </div>`;
   document.body.prepend(nav);
   const skip = document.createElement('a');
   skip.className = 'skip'; skip.href = '#main'; skip.textContent = 'Skip to content';
   document.body.prepend(skip);
 
   const menuBtn = nav.querySelector('.menu-btn');
-  menuBtn.addEventListener('click', () => {
+  menuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
     const open = nav.classList.toggle('open');
     menuBtn.setAttribute('aria-expanded', open);
+    nav.querySelector('#themePop').classList.remove('open');
   });
+  const pop = nav.querySelector('#themePop');
+  const paintBtn = nav.querySelector('#paintBtn');
   const modeBtn = nav.querySelector('#modeBtn');
-  function syncThemeUI() { modeBtn.innerHTML = root.dataset.theme === 'dark' ? SUN : MOON; }
+  function syncThemeUI() {
+    modeBtn.innerHTML = root.dataset.theme === 'dark' ? SUN : MOON;
+    pop.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === root.dataset.theme));
+    pop.querySelectorAll('[data-p]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.p === root.dataset.palette);
+      const pal = PALETTES[b.dataset.p][root.dataset.theme];
+      b.querySelector('.chip').style.background = pal.bar;
+      b.querySelector('.chip i').style.background = pal.accent;
+    });
+  }
   syncThemeUI();
-  function setTheme(t) {
-    const go = () => { applyTheme(t, true); syncThemeUI(); };
+  function setTheme(p, t) {
+    const go = () => { applyTheme(p, t, true); syncThemeUI(); };
     if (document.startViewTransition && !reduce) document.startViewTransition(go); else go();
   }
-  modeBtn.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+  modeBtn.addEventListener('click', () => setTheme(root.dataset.palette, root.dataset.theme === 'dark' ? 'light' : 'dark'));
+  paintBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = pop.classList.toggle('open');
+    paintBtn.setAttribute('aria-expanded', open);
+    nav.classList.remove('open');
+  });
+  pop.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const t = e.target.closest('[data-t]'); const p = e.target.closest('[data-p]');
+    if (t) setTheme(root.dataset.palette, t.dataset.t);
+    if (p) setTheme(p.dataset.p, root.dataset.theme);
+  });
+  document.addEventListener('click', () => { pop.classList.remove('open'); paintBtn.setAttribute('aria-expanded', 'false'); });
 
   /* dock: the page links stay under the thumb; it steps aside when the closing call to action is on screen */
   const dock = document.createElement('div');
@@ -85,7 +122,7 @@
     dockHere.setAttribute('aria-expanded', open);
   });
   document.addEventListener('click', (e) => { if (!dock.contains(e.target)) { dock.classList.remove('sheet'); dockHere.setAttribute('aria-expanded', 'false'); } });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { nav.classList.remove('open'); dock.classList.remove('sheet'); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { nav.classList.remove('open'); dock.classList.remove('sheet'); pop.classList.remove('open'); } });
   function placeInd() {
     const cur = dock.querySelector('.dock-links a[aria-current]');
     const ind = dock.querySelector('.dock-ind');
