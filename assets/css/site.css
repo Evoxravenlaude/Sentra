@@ -3692,13 +3692,8 @@ html {
 .hero .hero-photo {
   z-index: -3;
   opacity: 0;
-  filter: grayscale(1) contrast(1.1);
-  transition: opacity 1.6s var(--ease);
-}
-
-/* the brand palette tints the hero photo violet */
-[data-palette='sentra'] .hero .hero-photo {
   filter: grayscale(1) sepia(0.35) hue-rotate(210deg) saturate(2.4) contrast(1.1);
+  transition: opacity 1.6s var(--ease);
 }
 
 .hero.is-day .hero-photo.day,
