@@ -36,8 +36,9 @@
     ['how', '/how', 'How it works'],
     ['playground', '/playground', 'Playground'],
     ['board', '/board', 'Live board'],
-    ['developers', '/developers', 'Developers'],
+    ['developers', '/developers', 'Docs'],
   ];
+  const TITLES = { '/': 'Home', '/how': 'How it works', '/playground': 'Playground', '/board': 'Live board', '/developers': 'Docs', '/app': 'Sentra app' };
 
   /* ── nav ── */
   const nav = document.createElement('nav');
@@ -45,9 +46,10 @@
   nav.setAttribute('aria-label', 'Main');
   nav.innerHTML = `
     <a class="brand" href="/" aria-label="Sentra home">${MARK}<span>Sentra</span></a>
-    <ul class="nav-links">${LINKS.map(([id, href, label]) => `<li><a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul>
+    <ul class="nav-links">${LINKS.map(([id, href, label]) => `<li><a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}<li class="menu-only"><a href="/app">Open the app →</a></li></ul>
     <button class="icon-btn" id="modeBtn" aria-label="Switch day or night"></button>
     <button class="icon-btn" id="paintBtn" aria-label="Choose colours" aria-expanded="false" aria-controls="themePop">${PAINT}</button>
+    <a class="btn accent nav-app" href="/app"><span>Open app</span></a>
     <button class="icon-btn menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 6h14M2 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <div class="theme-pop" id="themePop" role="dialog" aria-label="Colours">
       <h4 class="eyebrow">Setting</h4>
@@ -100,28 +102,25 @@
   document.addEventListener('click', () => { pop.classList.remove('open'); paintBtn.setAttribute('aria-expanded', 'false'); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { pop.classList.remove('open'); nav.classList.remove('open'); } });
 
-  /* ── footer ── */
+  /* ── footer: a closing call to action and links; the details live in the docs ── */
   const foot = document.createElement('footer');
   foot.className = 'foot';
-  const credits = [...document.querySelectorAll('[data-credit]')].map((el) => el.dataset.credit).filter((v, i, a) => a.indexOf(v) === i);
   foot.innerHTML = `
     <div class="wrap">
       <div class="foot-cta">
         <div>
-          <p class="eyebrow">One call before you touch a stock token</p>
-          <h2 class="wide lg" style="margin-top:14px">The chain never sleeps.</h2>
+          <h2 class="wide lg">The chain never sleeps.</h2>
           <p class="thin lg" style="margin-top:6px">Your contract shouldn't trade blind.</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a class="btn accent" data-magnetic href="/playground"><span>Run a check <span class="arrow">→</span></span></a>
-          ${CONTACT ? `<a class="btn ghost" data-magnetic href="${CONTACT}"><span>Talk to us</span></a>` : `<a class="btn ghost" data-magnetic href="/developers"><span>Integrate</span></a>`}
+          <a class="btn accent" href="/playground"><span>Run a check <span class="arrow">→</span></span></a>
+          <a class="btn ghost" href="/app"><span>Open the app</span></a>
         </div>
       </div>
       <div class="foot-word" aria-hidden="true">sentra<span>.</span></div>
-      <div class="foot-grid">
-        <div>Sentra reads market hours, halts, corporate actions, feed health and token identity, and answers Allow, Warn or Block for any stock token.<br><br>Contracts run on Robinhood Chain testnet (46630) today. Market data on this site comes live from Robinhood Chain's public pricing API.<br><br>Independent product. Not affiliated with or endorsed by Robinhood Markets, Inc. Stock tokens are not offered to US persons. Nothing here is investment advice.</div>
-        <ul>${LINKS.map(([, href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}<li><a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a></li></ul>
-        <div>Photography: ${credits.length ? credits.join(', ') : 'Unsplash'} on <a href="https://unsplash.com/?utm_source=sentra&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>.<br>Type: Archivo, Geist Mono.<br>© ${new Date().getFullYear()} Sentra</div>
+      <div class="foot-row">
+        <nav aria-label="Footer">${LINKS.map(([, href, label]) => `<a href="${href}">${label}</a>`).join('')}<a href="/app">App</a><a href="/developers#legal">Legal</a><a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a></nav>
+        <small>© ${new Date().getFullYear()} Sentra</small>
       </div>
     </div>`;
   document.body.append(foot);
@@ -214,4 +213,76 @@
     logo(addr) { return addr ? 'https://cdn.robinhood.com/ncw_assets/logos/' + addr.toLowerCase() + '.png' : ''; },
     mid(t) { return t && t.b != null && t.k != null ? (t.b + t.k) / 2 : null; },
   };
+
+  /* ── figures: verdicts, live feed and session as shapes, not glowing pills ── */
+  const SI = window.SI;
+  window.Chip = function (kind, text, size) {
+    const k = String(kind || 'unknown').toLowerCase();
+    return `${SI.fig(k, size || 22, 'pop-in')}<b>${text}</b>`;
+  };
+  window.setChip = function (el, kind, text, size) {
+    if (!el) return;
+    const key = kind + '|' + text;
+    if (el.dataset.k === key) return;
+    el.dataset.k = key;
+    el.className = el.className.replace(/\bv-\w+/g, '').trim() + ' v-' + String(kind).toLowerCase();
+    el.innerHTML = window.Chip(kind, text, size);
+  };
+  function figs(scope) {
+    (scope || document).querySelectorAll('[data-fig]').forEach((el) => { el.outerHTML = SI.fig(el.dataset.fig, +el.dataset.size || 20); });
+  }
+  figs();
+  window.SentraFigs = figs;
+
+  /* ── intro: once per visit, the mark turns while the market loads ── */
+  const firstVisit = !sessionStorage.getItem('sentra-seen');
+  try { sessionStorage.setItem('sentra-seen', '1'); } catch (e) { /* ignore */ }
+  if (firstVisit && !reduce && !document.prerendering) {
+    const intro = document.createElement('div');
+    intro.id = 'intro';
+    intro.setAttribute('aria-hidden', 'true');
+    intro.innerHTML = `<div><svg class="intro-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="half" d="M12 1.6a10.4 10.4 0 0 0 0 20.8z" fill="currentColor"/><circle class="eye" cx="16.2" cy="10.4" r="2.3"/></svg><div class="intro-word"><span>Sentra</span></div><div class="intro-count" id="introCount">reading the market</div></div>`;
+    document.body.append(intro);
+    const t0 = performance.now();
+    let gone = false;
+    const end = () => {
+      if (gone) return; gone = true;
+      setTimeout(() => { intro.classList.add('out'); setTimeout(() => intro.remove(), 900); }, Math.max(0, 750 - (performance.now() - t0)));
+    };
+    setTimeout(end, 1800);
+    window.SentraMarket.subscribe((d, st) => { if (d) { const c = intro.querySelector('#introCount'); if (c) c.textContent = d.count + ' stock tokens checked'; } if (d || st === 'error') end(); });
+  }
+
+  /* ── page transitions: a panel sweeps up with the next page's name, then lifts off the new page ── */
+  const tx = document.createElement('div');
+  tx.id = 'tx';
+  tx.setAttribute('aria-hidden', 'true');
+  tx.innerHTML = `<div class="tx-in"><span class="tx-mark">${MARK}</span><span class="tx-title"></span><span class="tx-bar"><i></i></span></div>`;
+  document.body.append(tx);
+  const txTitle = tx.querySelector('.tx-title');
+  function reveal() {
+    let from = null;
+    try { from = sessionStorage.getItem('sentra-tx'); sessionStorage.removeItem('sentra-tx'); } catch (e) { /* ignore */ }
+    if (!from || reduce) return;
+    txTitle.textContent = TITLES[location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'] || '';
+    tx.className = 'cover';
+    requestAnimationFrame(() => requestAnimationFrame(() => { tx.className = 'leave'; setTimeout(() => { tx.className = ''; }, 700); }));
+  }
+  if (document.prerendering) document.addEventListener('prerenderingchange', reveal, { once: true }); else reveal();
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || reduce || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/assets/')) return;
+    const here = location.pathname.replace(/\.html$/, '') || '/';
+    const there = url.pathname.replace(/\.html$/, '') || '/';
+    if (there === here) return; // same-page anchors scroll normally
+    e.preventDefault();
+    nav.classList.remove('open');
+    txTitle.textContent = TITLES[there.startsWith('/app') ? '/app' : there] || '';
+    try { sessionStorage.setItem('sentra-tx', here); } catch (err) { /* ignore */ }
+    tx.className = 'enter';
+    setTimeout(() => { location.href = url.href; }, 420);
+  });
+  addEventListener('pageshow', (e) => { if (e.persisted) tx.className = ''; });
 })();
