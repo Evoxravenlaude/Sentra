@@ -73,7 +73,19 @@
     ext: stroke('M14 5h5v5M19 5l-8 8M18 14v5H5V6h5'),
   };
 
-  const MARK = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="half" d="M12 1.6a10.4 10.4 0 0 0 0 20.8z" fill="currentColor"/><circle class="eye" cx="16.2" cy="10.4" r="2.3"/></svg>';
+  const MARK = '<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path class="s1" d="M54 8H94L73 29H50L37 42L49 54H8Z"/><path class="s2" d="M46 92H6L27 71H50L63 58L51 46H92Z"/></g></svg>';
 
-  window.SI = { fig, verdict, live, session, I, MARK };
+  /* Price flash: a cell tints green or red for a moment when its number moves. */
+  const last = new WeakMap();
+  function flash(el, value) {
+    if (!el || value == null || !isFinite(value)) return;
+    const prev = last.get(el);
+    last.set(el, value);
+    if (prev == null || prev === value || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.classList.remove('flash-up', 'flash-down');
+    void el.offsetWidth;
+    el.classList.add(value > prev ? 'flash-up' : 'flash-down');
+  }
+
+  window.SI = { fig, verdict, live, session, I, MARK, flash };
 })();
