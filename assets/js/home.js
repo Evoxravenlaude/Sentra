@@ -46,6 +46,7 @@
     if (tok && tok.b != null) {
       const mid = M.mid(tok), spread = tok.k - tok.b;
       $('px').textContent = '$' + fmt(mid);
+      window.SI.flash($('px'), mid);
       $('pxMeta').textContent = `${tok.n} · bid ${fmt(tok.b)} · ask ${fmt(tok.k)} · spread ${(spread / mid * 1e4).toFixed(1)} bps`;
       const pts = M.history(sym);
       chart.set(pts.length ? pts : [[Date.now(), mid, tok.b, tok.k]], closed, fresh);
@@ -94,6 +95,44 @@
       return `<span><b>${t.s}</b> $${fmt(mid)} <i>${((t.k - t.b) / mid * 1e4).toFixed(1)} bps</i>${flag}</span>`;
     }).join('');
     $('tape').innerHTML = items + items;
+  }
+
+  /* ───────── countdown to the next bell, in the visitor's own time ───────── */
+  const cdTicks = $('cdTicks');
+  if (cdTicks) {
+    const N = 48;
+    cdTicks.innerHTML = Array.from({ length: N }, (_, i) => {
+      const a = (i / N) * Math.PI * 2 - Math.PI / 2;
+      const r1 = 46, r2 = 54;
+      return `<line x1="${60 + Math.cos(a) * r1}" y1="${60 + Math.sin(a) * r1}" x2="${60 + Math.cos(a) * r2}" y2="${60 + Math.sin(a) * r2}"/>`;
+    }).join('');
+    const lines = [...cdTicks.children], dot = $('cdDot');
+    let target = null, from = null;
+    const step = 15 * 60000;
+    function prevBell(now) {
+      const open = S.session(now).id === 'Regular';
+      let t = Math.floor(now.getTime() / step) * step;
+      for (let i = 0; i < 4 * 24 * 6; i++, t -= step) if ((S.session(new Date(t - 1)).id === 'Regular') !== open) return new Date(t);
+      return new Date(now.getTime() - 86400000);
+    }
+    function tickCd() {
+      const now = new Date();
+      if (!target || now >= target.at) { target = S.nextBell(now); from = prevBell(now); }
+      if (!target) return;
+      const ms = target.at - now;
+      const hh = Math.floor(ms / 3600000), mm = Math.floor((ms % 3600000) / 60000), ss = Math.floor((ms % 60000) / 1000);
+      $('cdLabel').textContent = `NYSE ${target.kind} in`;
+      $('cdTime').textContent = hh >= 24 ? `${Math.floor(hh / 24)}d ${hh % 24}h ${String(mm).padStart(2, '0')}m` : `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+      $('cdLocal').textContent = target.at.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' your time';
+      const frac = Math.min(1, Math.max(0, (now - from) / (target.at - from)));
+      const lit = Math.round(frac * lines.length);
+      lines.forEach((l, i) => l.classList.toggle('on', i < lit));
+      const a = frac * Math.PI * 2 - Math.PI / 2;
+      dot.setAttribute('cx', (60 + Math.cos(a) * 50).toFixed(2));
+      dot.setAttribute('cy', (60 + Math.sin(a) * 50).toFixed(2));
+    }
+    tickCd();
+    setInterval(tickCd, 1000);
   }
 
   /* ───────── clocks ───────── */

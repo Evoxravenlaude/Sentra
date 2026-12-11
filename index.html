@@ -1,28 +1,26 @@
 <!doctype html>
-<html lang="en" data-palette="slate" data-theme="dark">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sentra · One call before you touch a stock token</title>
+  <title>Sentra · Onchain market monitoring for stock tokens</title>
   <meta name="description" content="Live market status for stock tokens. Sentra tells any contract whether the market is open, the stock is halted, a corporate action is pending, the feed is stale or the token is fake.">
-  <meta name="theme-color" content="#14171c">
+  <meta name="theme-color" content="#050409">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Sentra · One call before you touch a stock token">
+  <meta property="og:title" content="Sentra · Onchain market monitoring for stock tokens">
   <meta property="og:description" content="Live market status for stock tokens. Sentra tells any contract whether the market is open, the stock is halted, a corporate action is pending, the feed is stale or the token is fake.">
   <meta property="og:image" content="/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/assets/icon-192.png">
-  <script>!function(){var d=document.documentElement,p='slate',t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.palette=p||'slate';d.dataset.theme=t}()</script>
+  <script>!function(){var d=document.documentElement,t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s)t=s.t}catch(e){}if(t!=='light'&&t!=='dark')t='dark';d.dataset.theme=t}()</script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app*"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
-  <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/archivo-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
   <link rel="dns-prefetch" href="https://cdn.robinhood.com">
-  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70" imagesrcset="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=2200&q=70 2200w" imagesizes="62vw">
   <link rel="stylesheet" href="/assets/css/themes.css">
   <link rel="stylesheet" href="/assets/css/site.css">
 </head>
@@ -31,14 +29,20 @@
 <main id="main">
 
   <section class="hero" aria-label="Live price and verdict">
-    <img class="hero-photo" src="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=2200&q=70 2200w" sizes="62vw" alt="The New York Stock Exchange facade with American flags" width="1600" height="1067" decoding="async" fetchpriority="high" loading="eager" data-credit="Aditya Vyas" >
+    <canvas class="hero-wave" id="heroWave" aria-hidden="true"></canvas>
     <div class="wrap">
-      <p class="eyebrow">Market status for stock tokens</p>
+      <div class="hero-top">
+        <p class="eyebrow">Onchain market monitoring</p>
+        <div class="countdown" id="countdown" aria-live="off">
+          <svg class="cd-ring" viewBox="0 0 120 120" aria-hidden="true"><g id="cdTicks"></g><circle class="cd-dot" id="cdDot" r="4" cx="60" cy="8"/></svg>
+          <div class="cd-text"><span class="cd-label" id="cdLabel">NYSE</span><span class="cd-time" id="cdTime">--:--:--</span><span class="cd-local" id="cdLocal"></span></div>
+        </div>
+      </div>
       <h1 class="wide xl" style="margin-top:16px">First a price.</h1>
 
       <div class="live-card" id="liveCard">
         <div class="live-top">
-          <div class="tickers" id="tickers" role="group" aria-label="Choose a stock token"></div>
+          <div class="tickers" id="tickers" role="group" aria-label="Choose a stock token"><button data-s="NVDA" aria-pressed="true"><img alt="" width="22" height="22" decoding="async">NVDA</button><button data-s="AAPL" aria-pressed="false"><img alt="" width="22" height="22" decoding="async">AAPL</button><button data-s="TSLA" aria-pressed="false"><img alt="" width="22" height="22" decoding="async">TSLA</button><button data-s="SPY" aria-pressed="false"><img alt="" width="22" height="22" decoding="async">SPY</button><button data-s="QQQ" aria-pressed="false"><img alt="" width="22" height="22" decoding="async">QQQ</button></div>
           <div class="quote">
             <span class="px" id="px">—</span>
             <span class="meta" id="pxMeta">connecting…</span>
@@ -63,10 +67,11 @@
         <a class="btn accent" href="/playground"><span>Run a check <span class="arrow">→</span></span></a>
         <a class="btn ghost" href="/developers"><span>Read the docs</span></a>
       </div>
+      <div class="hero-pills"><span class="pill-o">Real-time status verification</span><span class="pill-o">Automated trading protection</span></div>
     </div>
   </section>
 
-  <div class="tape" aria-label="Live stock token quotes"><div class="tape-track" id="tape"><span>Loading live quotes…</span></div></div>
+  <div class="tape" aria-label="Live stock token quotes"><div class="tape-track" id="tape"><span class="skel" style="width:140px"></span><span class="skel" style="width:110px"></span><span class="skel" style="width:150px"></span><span class="skel" style="width:120px"></span><span class="skel" style="width:140px"></span></div></div>
 
   <section class="pad-y cv">
     <div class="wrap">
@@ -193,6 +198,7 @@
   <script src="/assets/js/common.js" defer></script>
   <script src="/assets/js/board.js" defer></script>
   <script src="/assets/js/chart.js" defer></script>
+  <script src="/assets/js/wave.js" defer></script>
   <script src="/assets/js/home.js" defer></script>
 </body>
 
