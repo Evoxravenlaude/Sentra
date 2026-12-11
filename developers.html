@@ -4,16 +4,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Developers · Sentra</title>
+  <title>Docs · Sentra</title>
   <meta name="description" content="Integrate Sentra in one view call: Solidity, Uniswap V3 and v4, viem, the keeper API, every reason bit, and the live stock-token registry.">
   <meta name="theme-color" content="#14171c">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Developers · Sentra">
+  <meta property="og:title" content="Docs · Sentra">
   <meta property="og:description" content="Integrate Sentra in one view call: Solidity, Uniswap V3 and v4, viem, the keeper API, every reason bit, and the live stock-token registry.">
   <meta property="og:image" content="/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
   <script>!function(){var d=document.documentElement,p='slate',t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.palette=p||'slate';d.dataset.theme=t}()</script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app*"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
   <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/archivo-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,7 +32,7 @@
   <header class="page-head">
     <img class="head-photo" src="https://images.unsplash.com/photo-1649003515353-c58a239cf662?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1649003515353-c58a239cf662?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1649003515353-c58a239cf662?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1649003515353-c58a239cf662?auto=format&fit=crop&w=1200&q=70 1200w" sizes="48vw" alt="A candlestick chart on a screen" width="1600" height="1067" decoding="async" fetchpriority="high" loading="eager" data-credit="Tötös Ádám" >
     <div class="wrap">
-      <p class="eyebrow">Developers</p>
+      <p class="eyebrow">Docs</p>
       <h1 class="wide xl">One view call.</h1>
       <p class="thin xl">Thirteen reasons.</p>
       <p class="lede" style="margin-top:22px">Ask before you price, lend, swap or liquidate. Branch on the verdict, or read the bits and write your own policy.</p>
@@ -57,7 +60,7 @@
         <p style="margin:0;color:var(--muted);font-size:14px">Type a <span class="mono">reasons</span> value, or tap rows to build one.</p>
         <div class="decoder">
           <input class="field" id="bitsIn" inputmode="numeric" value="68" aria-label="Reasons value">
-          <span class="pill" id="bitsVerdict">Block</span>
+          <span class="vchip" id="bitsVerdict"></span>
           <span class="mono" id="bitsHex" style="font-size:13px;color:var(--faint)">0x44</span>
         </div>
         <table class="reftable click">
@@ -95,8 +98,20 @@
     </div>
   </section>
 
+  <section class="cv" style="padding-bottom:clamp(72px,11vw,150px)" id="about">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">About</p><h2 class="wide lg reveal" style="margin-top:14px">What Sentra is.</h2></div></div>
+      <div class="grid-3">
+        <article class="card reveal"><h3>What it reads</h3><p>Market hours, halts, corporate actions, feed health and token identity. It answers Allow, Warn or Block for any stock token.</p></article>
+        <article class="card reveal"><h3>Where it runs</h3><p>Contracts run on Robinhood Chain testnet (46630) today. Mainnet is next. Market data on this site comes live from Robinhood Chain's public pricing API.</p></article>
+        <article class="card reveal" id="legal"><h3>Legal & credits</h3><p>Independent product, not affiliated with or endorsed by Robinhood Markets, Inc. Stock tokens are not offered to US persons. Nothing here is investment advice. Photos from <a href="https://unsplash.com/?utm_source=sentra&utm_medium=referral" target="_blank" rel="noopener" style="text-decoration:underline">Unsplash</a>: Aditya Vyas, Tomas Eidsvold, Paul Hanaoka, Timo Wagner, María Pelaez, selcuk sarikoz, Sophie Backes, Kevin Ache, Tyler Easton, Tötös Ádám, Oren Elbaz. Type: Archivo, Geist Mono.</p></article>
+      </div>
+    </div>
+  </section>
+
 </main>
   <script src="/assets/js/engine.js" defer></script>
+  <script src="/assets/js/icons.js" defer></script>
   <script src="/assets/js/common.js" defer></script>
   <script src="/assets/js/developers.js" defer></script>
 </body>

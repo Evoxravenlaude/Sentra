@@ -123,7 +123,7 @@ console.log(VERDICT[verdict], names); // Block [ 'MARKET_CLOSED', 'FEED_STALE' ]
   const rows = $('bitRows'), input = $('bitsIn');
   S.BITS.forEach((b) => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td class="mono">${b.bit}<br><span style="color:var(--muted);font-size:11px">${1 << b.bit}</span></td><td><code>${b.name}</code><div style="color:var(--muted);font-size:13px;margin-top:4px">${b.plain}</div></td><td><span class="pill ${b.hard ? 'block' : 'warn'}" style="font-size:10px">${b.hard ? 'hard' : 'soft'}</span></td>`;
+    tr.innerHTML = `<td class="mono">${b.bit}<br><span style="color:var(--muted);font-size:11px">${1 << b.bit}</span></td><td><code>${b.name}</code><div style="color:var(--muted);font-size:13px;margin-top:4px">${b.plain}</div></td><td><span class="bitname">${window.SI.fig(b.hard ? 'block' : 'warn', 16)}${b.hard ? 'hard' : 'soft'}</span></td>`;
     tr.onclick = () => { input.value = (parseInt(input.value, 10) || 0) ^ (1 << b.bit); paint(); };
     rows.append(tr);
   });
@@ -134,8 +134,7 @@ console.log(VERDICT[verdict], names); // Block [ 'MARKET_CLOSED', 'FEED_STALE' ]
     const res = S.decode(v);
     [...rows.children].forEach((tr, i) => tr.classList.toggle('on', !!(v & (1 << i))));
     const p = $('bitsVerdict');
-    p.className = 'pill ' + res.verdict.toLowerCase();
-    p.textContent = res.verdict;
+    window.setChip(p, res.verdict, res.verdict, 22);
     $('bitsHex').textContent = '0x' + v.toString(16).toUpperCase();
   }
   input.addEventListener('input', paint);
@@ -154,7 +153,7 @@ console.log(VERDICT[verdict], names); // Block [ 'MARKET_CLOSED', 'FEED_STALE' ]
       <td><div style="display:flex;gap:10px;align-items:center"><img src="${M.logo(t.a)}" alt="" width="24" height="24" loading="lazy" decoding="async" style="border-radius:50%;background:var(--sunken)" onerror="this.style.visibility='hidden'"><div><b>${t.s}</b><div style="font-size:12px;color:var(--faint)">${t.n}</div></div></div></td>
       <td class="addr-cell">${t.a}</td>
       <td class="mono" style="font-size:12.5px">${t.m ? (+t.m).toFixed(6) : '—'}${t.pm ? ' → ' + (+t.pm).toFixed(6) : ''}</td>
-      <td>${t.ca ? `<span class="pill warn">${t.ca.type.replace(/_/g, ' ')}${t.ca.date ? ' · ' + t.ca.date : ''}</span>` : '<span class="pill">none</span>'}</td></tr>`).join('') +
+      <td>${t.ca ? `<span class="bitname">${window.SI.fig('warn', 16)}${t.ca.type.replace(/_/g, ' ')}${t.ca.date ? ' · ' + t.ca.date : ''}</span>` : '<span style="color:var(--faint)">none</span>'}</td></tr>`).join('') +
       `<tr><td colspan="4" class="mono" style="color:var(--faint);font-size:12px">Showing 24 of ${d.count} by daily volume. Full list: GET /api/market</td></tr>`;
   }, { interval: 60000 });
 })();
