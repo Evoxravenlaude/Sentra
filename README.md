@@ -15,11 +15,21 @@ Static site with no build step, plus one serverless function. It deploys to Verc
 
 - **Mark:** two interlocking halves of an S. It is an SVG, in `assets/js/icons.js` (`SI.MARK`) and `assets/favicon.svg`.
 - **Wordmark:** SENTRA in capitals.
-- **Colour:** black and violet (`assets/css/themes.css`). Night is the default, day is the light setting, and the toggle sits in the header.
+- **Colour:** black and violet is the default (`assets/css/themes.css`). The colour button in the header (and in the app) also offers the five earlier palettes: Slate, Brass, Enamel blue, Claret and Onyx. Each palette has a night and a day setting, and the choice is remembered across the site and the app. The hero wave, the bell's melting edge, the rings and the chain clock all take on the chosen palette's accent.
 - **Type:** Plus Jakarta Sans for text and headings, Geist Mono for data. Both are self-hosted in `assets/fonts`.
 - **App icons:** made from the logo. The share image (`assets/og.png`) is the social banner.
 
 ## How the pages move
+
+- **Home hero:** the NYSE photo by day while the market is open, and the night skyline when it isn't. It switches on the live session, under the violet wave.
+- **Closing bell, which plays as you scroll:**
+  - The NYSE in daylight. Move the pointer or tap to send ripples through it.
+  - Scrolling rings the bell: the clock hits 4:00:00 and violet rings spread out.
+  - The photo melts along a lit violet edge into Manhattan at dusk, then into the skyline at night.
+  - This runs in WebGL, and only while on screen. Without WebGL, the three photos crossfade under the same rings.
+- **Stacked cards:**
+  - `check()` comes apart into its six layers as you scroll.
+  - The eight scenarios stack on top of each other as you scroll, and each one can be replayed.
 
 - **Hero:** a violet wireframe wave drawn on a canvas, like the banner. It runs only while on screen.
 - **Countdown:** a ring counts down to the next NYSE bell, shown in the visitor's own time. The footer headline uses the same countdown.
