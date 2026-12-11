@@ -1,4 +1,4 @@
-# Sentra: website + app
+# Sentra: onchain market monitoring
 
 Static site with no build step, plus one serverless function. It deploys to Vercel as is.
 
@@ -7,26 +7,32 @@ Static site with no build step, plus one serverless function. It deploys to Verc
 | Path | What it is |
 |---|---|
 | `/` `/how` `/playground` `/board` `/developers` | The website: multi-page, with page-to-page transitions |
-| `/app` and `/app/*` | The optional web app: overview, markets, token pages, check, alerts, docs (single-page, rewritten to `app.html`) |
+| `/app` and `/app/*` | The optional web app: overview, markets, token pages, check, alerts, docs (single page, rewritten to `app.html`) |
 | `/api/market` | Proxies Robinhood Chain's public pricing API: 200+ stock tokens, no key needed |
 | `/docs` | Redirects to `/developers` |
 
-## Moving between pages
+## Brand
 
-- Linked pages prerender in the background (Speculation Rules), so the next page is ready before the click.
-- On click, a panel sweeps up showing the destination's name. The new page lifts it away. Cross-document View Transitions smooth the handover.
-- On first visit, a short intro runs while the first market read loads. It runs once per browser session.
-- Reduced-motion users skip all of the above.
+- **Mark:** two interlocking halves of an S. It is an SVG, in `assets/js/icons.js` (`SI.MARK`) and `assets/favicon.svg`.
+- **Wordmark:** SENTRA in capitals.
+- **Colour:** black and violet (`assets/css/themes.css`). Night is the default, day is the light setting, and the toggle sits in the header.
+- **Type:** Plus Jakarta Sans for text and headings, Geist Mono for data. Both are self-hosted in `assets/fonts`.
+- **App icons:** made from the logo. The share image (`assets/og.png`) is the social banner.
 
-## Verdicts
+## How the pages move
 
-Verdicts are drawn as shapes, not glowing pills. These come from `assets/js/icons.js`:
-
-- Allow: tick
-- Warn: triangle
-- Block: stop sign
-- Live feed: signal mast
-- NYSE session: sun or moon
+- **Hero:** a violet wireframe wave drawn on a canvas, like the banner. It runs only while on screen.
+- **Countdown:** a ring counts down to the next NYSE bell, shown in the visitor's own time. The footer headline uses the same countdown.
+- **Floating menu:** the header scrolls away, then a menu appears at the bottom of the screen with the current page marked. It steps aside when the footer's buttons come into view. On phones it shrinks to the logo, the page name (tap it for the list) and Open app.
+- **How it works plays as you scroll, and rewinds when you scroll back:**
+  - A week ring starts with Wall Street's 32½ hours. It then fills through all 168 hours in Allow, Warn and Block colours, computed by the engine.
+  - Allow, Warn and Block light up one at a time.
+- **Small touches:**
+  - Prices flash green or red when they change, on the home page, the board and in the app.
+  - Buttons shrink slightly when pressed.
+  - Loading spots shimmer.
+- **Between pages:** linked pages load in the background, and a panel with the next page's name sweeps between them.
+- **Reduced motion:** visitors whose device is set to reduce motion get every scene fully drawn, without movement.
 
 ## Deploy
 
