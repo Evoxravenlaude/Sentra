@@ -135,6 +135,18 @@
     setInterval(tickCd, 1000);
   }
 
+  /* ───────── hero photo follows the market: daylight NYSE while open, the night skyline otherwise ───────── */
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    const sky = () => {
+      const open = S.session(new Date()).id === 'Regular';
+      hero.classList.toggle('is-day', open);
+      hero.classList.toggle('is-night', !open);
+    };
+    sky();
+    setInterval(sky, 60000);
+  }
+
   /* ───────── clocks ───────── */
   let nextChange = null, lastSessId = null;
   function findNext(from) {
@@ -273,16 +285,38 @@
     ['sentinel', 'Two sentinels silent', 'Quorum lost. Every check flips to SEQUENCER_DOWN.'],
     ['copycat', 'Copycat NVDA', 'Same name, same ticker, wrong address. Not in the registry.'],
   ];
-  const grid = $('scenarios');
-  grid.innerHTML = SCEN.map(([id, title, copy], i) => {
+  // a deck: each case pins a little lower than the one before, and the ones underneath sink back as the next lands
+  const deck = $('scenarios');
+  deck.style.setProperty('--n', SCEN.length);
+  deck.innerHTML = SCEN.map(([id, title, copy], i) => {
     const res = S.check(S.PRESETS[id]);
     const tone = res.verdict.toLowerCase();
-    return `<a class="card reveal" href="/playground#${id}" style="transition-delay:${(i % 4) * 60}ms">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="vchip v-${tone}">${window.SI.fig(tone, 24)}<b>${res.verdict}</b></span><span class="mono" style="font-size:12px;color:var(--faint)">bits ${res.bits}</span></div>
-      <h3>${title}</h3><p>${copy}</p>
-      <p class="foot">${res.reasons.map((b) => b.name).join(' · ') || 'no reasons'}</p></a>`;
+    return `<a class="deck-card v-${tone}" href="/playground#${id}" style="--i:${i}">
+      <div class="dc-side">${window.SI.fig(tone, 56)}<b class="dc-verdict">${res.verdict}</b><span class="dc-n mono">${String(i + 1).padStart(2, '0')} / ${String(SCEN.length).padStart(2, '0')}</span></div>
+      <div class="dc-body"><h3>${title}</h3><p>${copy}</p>
+        <p class="dc-foot mono"><span>bits ${res.bits}</span><span>${res.reasons.map((b) => b.name).join(' · ') || 'no reasons'}</span></p></div>
+      <span class="dc-go" aria-hidden="true">Replay →</span></a>`;
   }).join('');
-  window.SentraReveal(grid);
+  const cards = [...deck.children];
+  let deckOn = false, deckRaf = 0;
+  function deckFrame() {
+    deckRaf = 0;
+    if (reduce) return;
+    const tops = cards.map((c) => c.getBoundingClientRect().top);
+    cards.forEach((c, i) => {
+      // how far the next cards have slid over this one (0 → none, 1+ → covered)
+      let cover = 0;
+      for (let j = i + 1; j < cards.length; j++) {
+        const gap = tops[j] - tops[i];
+        cover += clamp(1 - (gap - 18 * (j - i)) / 220, 0, 1);
+      }
+      cover = Math.min(cover, 4);
+      c.style.transform = `scale(${(1 - cover * 0.035).toFixed(4)})`;
+      c.style.filter = cover > 0.02 ? `brightness(${(1 - cover * 0.12).toFixed(3)})` : '';
+    });
+  }
+  new IntersectionObserver(([e]) => { deckOn = e.isIntersecting; if (deckOn && !deckRaf) deckRaf = requestAnimationFrame(deckFrame); }).observe(deck);
+  addEventListener('scroll', () => { if (deckOn && !deckRaf) deckRaf = requestAnimationFrame(deckFrame); }, { passive: true });
 
   /* ───────── mini board ───────── */
   const mini = window.SentraBoard.create($('miniBoard'));

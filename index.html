@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-palette="sentra" data-theme="dark">
 
 <head>
   <meta charset="utf-8">
@@ -15,12 +15,13 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/assets/icon-192.png">
-  <script>!function(){var d=document.documentElement,t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s)t=s.t}catch(e){}if(t!=='light'&&t!=='dark')t='dark';d.dataset.theme=t}()</script>
+  <script>!function(){var d=document.documentElement,p='sentra',t,P=['sentra','slate','brass','enamel','claret','onyx'];try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(P.indexOf(p)<0)p='sentra';if(t!=='light'&&t!=='dark')t='dark';d.dataset.palette=p;d.dataset.theme=t}()</script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app*"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
   <link rel="dns-prefetch" href="https://cdn.robinhood.com">
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70" imagesrcset="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=2200&q=70 2200w" imagesizes="62vw">
   <link rel="stylesheet" href="/assets/css/themes.css">
   <link rel="stylesheet" href="/assets/css/site.css">
 </head>
@@ -29,6 +30,8 @@
 <main id="main">
 
   <section class="hero" aria-label="Live price and verdict">
+    <img class="hero-photo day" src="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=2200&q=70 2200w" sizes="62vw" alt="The New York Stock Exchange facade with American flags" width="1600" height="1067" decoding="async" fetchpriority="high" loading="eager" data-credit="Aditya Vyas" >
+    <img class="hero-photo night" src="https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1600&q=70 1600w" sizes="62vw" alt="The New York skyline lit up at night" width="1600" height="1067" decoding="async" loading="lazy" data-credit="María Pelaez" >
     <canvas class="hero-wave" id="heroWave" aria-hidden="true"></canvas>
     <div class="wrap">
       <div class="hero-top">
@@ -99,19 +102,22 @@
 
   <section class="bell" id="bell" aria-label="The closing bell">
     <div class="bell-stage" id="bellStage">
-      <img class="bell-photo day" src="https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=2200&q=70 2200w" sizes="100vw" alt="Manhattan at dusk" width="1600" height="1067" decoding="async" loading="lazy" data-credit="Timo Wagner" >
-      <img class="bell-photo night" src="https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=2200&q=70 2200w" sizes="100vw" alt="The New York skyline lit up at night" width="1600" height="1067" decoding="async" loading="lazy" data-credit="María Pelaez" >
+      <img class="bell-photo day" src="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1534469650761-fce6cc26ac0d?auto=format&fit=crop&w=2200&q=70 2200w" sizes="100vw" alt="The New York Stock Exchange facade with American flags" width="1600" height="1067" decoding="async" loading="lazy" data-credit="Aditya Vyas" crossorigin="anonymous" id="bellDay" onerror="if(this.crossOrigin){this.removeAttribute('crossorigin');this.src=this.src}">
+      <img class="bell-photo dusk" src="https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1541336032412-2048a678540d?auto=format&fit=crop&w=2200&q=70 2200w" sizes="100vw" alt="Manhattan at dusk" width="1600" height="1067" decoding="async" loading="lazy" data-credit="Timo Wagner" crossorigin="anonymous" id="bellDusk" onerror="if(this.crossOrigin){this.removeAttribute('crossorigin');this.src=this.src}">
+      <img class="bell-photo night" src="https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=1600&q=70 1600w, https://images.unsplash.com/photo-1786323476291-719128712ace?auto=format&fit=crop&w=2200&q=70 2200w" sizes="100vw" alt="The New York skyline lit up at night" width="1600" height="1067" decoding="async" loading="lazy" data-credit="María Pelaez" crossorigin="anonymous" id="bellNight" onerror="if(this.crossOrigin){this.removeAttribute('crossorigin');this.src=this.src}">
+      <canvas class="bell-gl" id="bellGL" aria-hidden="true"></canvas>
       <div class="bell-shade"></div>
       <div class="rings" aria-hidden="true"><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i></div>
       <div class="bell-center">
         <div class="bell-time" id="bellTime">3:59:50</div>
         <div class="bell-label">Friday · closing bell · NYSE</div>
+        <div class="bell-hint" id="bellHint">Scroll to ring it<span class="rip"> · move or tap to make ripples</span></div>
       </div>
       <div class="bell-copy" id="bellCopy">
         <h2 class="wide lg">The bell rings.</h2>
         <p class="lede">The reference price stops moving. Pool prices drift. Lending markets, vaults and liquidation bots keep reading the last number they saw, all weekend.</p>
       </div>
-      <a class="credit" href="https://unsplash.com/photos/G2M5YBsZaE4?utm_source=sentra&utm_medium=referral" target="_blank" rel="noopener">Photo: María Pelaez / Unsplash</a>
+      <div class="credits-pair"><a class="credit" href="https://unsplash.com/photos/mHdATQY9fIU?utm_source=sentra&utm_medium=referral" target="_blank" rel="noopener">Photo: Aditya Vyas / Unsplash</a><a class="credit" href="https://unsplash.com/photos/fT6-YkB0nfg?utm_source=sentra&utm_medium=referral" target="_blank" rel="noopener">Photo: Timo Wagner / Unsplash</a><a class="credit" href="https://unsplash.com/photos/G2M5YBsZaE4?utm_source=sentra&utm_medium=referral" target="_blank" rel="noopener">Photo: María Pelaez / Unsplash</a></div>
     </div>
   </section>
 
@@ -141,7 +147,7 @@
         </div>
         <p class="lede reveal" id="liveCatch">Tap any case to replay it in the playground.</p>
       </div>
-      <div class="grid-4" id="scenarios"></div>
+      <div class="deck" id="scenarios"></div>
     </div>
   </section>
 
@@ -199,6 +205,7 @@
   <script src="/assets/js/board.js" defer></script>
   <script src="/assets/js/chart.js" defer></script>
   <script src="/assets/js/wave.js" defer></script>
+  <script src="/assets/js/liquid.js" defer></script>
   <script src="/assets/js/home.js" defer></script>
 </body>
 
