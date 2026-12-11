@@ -13,7 +13,10 @@
   <meta property="og:image" content="/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
   <script>!function(){var d=document.documentElement,p='slate',t;try{var s=JSON.parse(localStorage.getItem('sentra-theme'));if(s){p=s.p;t=s.t}}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.palette=p||'slate';d.dataset.theme=t}()</script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app*"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
   <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/archivo-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,9 +42,9 @@
   <section style="padding-bottom:clamp(72px,11vw,150px)">
     <div class="wrap">
       <div class="stats" style="--n:3;margin-bottom:14px">
-        <div class="panel"><h2 class="kicker">Allow</h2><div class="wide md" id="cAllow" style="color:var(--allow)">–</div></div>
-        <div class="panel"><h2 class="kicker">Warn</h2><div class="wide md" id="cWarn" style="color:var(--warn)">–</div></div>
-        <div class="panel"><h2 class="kicker">Block</h2><div class="wide md" id="cBlock" style="color:var(--block)">–</div></div>
+        <div class="panel"><h2 class="kicker"><span data-fig="allow" data-size="16"></span> Allow</h2><div class="wide md" id="cAllow" style="color:var(--allow)">–</div></div>
+        <div class="panel"><h2 class="kicker"><span data-fig="warn" data-size="16"></span> Warn</h2><div class="wide md" id="cWarn" style="color:var(--warn)">–</div></div>
+        <div class="panel"><h2 class="kicker"><span data-fig="block" data-size="16"></span> Block</h2><div class="wide md" id="cBlock" style="color:var(--block)">–</div></div>
       </div>
       <div class="panel" style="margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:end" id="boardTools">
         <div>
@@ -64,6 +67,7 @@
 
 </main>
   <script src="/assets/js/engine.js" defer></script>
+  <script src="/assets/js/icons.js" defer></script>
   <script src="/assets/js/common.js" defer></script>
   <script src="/assets/js/board.js" defer></script>
   <script src="/assets/js/board-page.js" defer></script>

@@ -85,7 +85,7 @@
           r.px.textContent = r.tok.fake ? '—' : mid != null ? '$' + mid.toFixed(2) : '—';
           r.bits.textContent = res.bits ? `${res.bits} · ${res.reasons.map((b) => b.name).join(' ')}` : '0';
           r.bits.title = r.bits.textContent;
-          r.vd.innerHTML = `<span class="pill ${tone}">${res.verdict}</span>`;
+          if (r.vd.dataset.k !== tone) { r.vd.dataset.k = tone; r.vd.innerHTML = `<span class="vchip v-${tone} on-dark">${window.SI.fig(tone, 18)}<b>${res.verdict}</b></span>`; }
         });
         [...el.querySelectorAll('.board-row')].forEach((n) => n.remove());
         el.append(frag);
