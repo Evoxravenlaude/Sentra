@@ -130,5 +130,35 @@
     };
   }
 
-  global.Sentra = { BITS, LIMITS, PRESETS, session, etParts, check, decode, HOLIDAYS, closedHours, fromMarket };
+  /* The next opening or closing bell. Sessions change on a 15-minute grid, so stepping in 15 minutes finds it exactly. */
+  function nextBell(now) {
+    now = now || new Date();
+    const open = session(now).id === 'Regular';
+    const step = 15 * 60000;
+    let t = Math.ceil((now.getTime() + 1) / step) * step;
+    for (let i = 0; i < 4 * 24 * 6; i++, t += step) {
+      if ((session(new Date(t)).id === 'Regular') !== open) return { kind: open ? 'closes' : 'opens', at: new Date(t) };
+    }
+    return null;
+  }
+
+  /* One week in half-hour slots, Monday 00:00 ET onward, with the verdict a healthy stock token would get in each:
+     Allow in regular hours, Warn in extended sessions and the first hour after close, Block once the feed goes stale. */
+  function weekProfile() {
+    const start = Date.UTC(2027, 0, 4, 5, 0); // Mon 4 Jan 2027, 00:00 ET, an ordinary week
+    const slots = [];
+    let liveUntil = null; // end of the last half-hour the market was in a live session
+    for (let i = 0; i < 336; i++) {
+      const d = new Date(start + i * 1800000);
+      const s = session(d);
+      let feedH = 0;
+      if (s.id === 'Closed') feedH = liveUntil == null ? closedHours(d) : (d - liveUntil) / 3600000;
+      else liveUntil = new Date(d.getTime() + 1800000);
+      const r = check({ session: s.id, feedH });
+      slots.push({ at: d, session: s.id, verdict: r.verdict });
+    }
+    return slots;
+  }
+
+  global.Sentra = { BITS, LIMITS, PRESETS, session, etParts, check, decode, HOLIDAYS, closedHours, fromMarket, nextBell, weekProfile };
 })(window);
