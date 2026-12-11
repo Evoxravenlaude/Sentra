@@ -33,18 +33,19 @@
   };
   window.U = U;
 
-  /* ───────── theme: the Sentra brand, night or day ───────── */
-  const BAR = { dark: '#050409', light: '#f4f2fb' };
-  function applyTheme(t, save) {
+  /* ───────── themes: the Sentra brand by default, with the five Hood Names palettes as options ───────── */
+  const PALETTES = {"sentra": {"name": "Sentra", "note": "Black and violet, from the brand. The default.", "dark": {"bar": "#050409", "accent": "#6b4bff"}, "light": {"bar": "#f4f2fb", "accent": "#5b3df5"}}, "slate": {"name": "Slate", "note": "Cool slate with a neon edge.", "dark": {"bar": "#14171c", "accent": "#ccff00"}, "light": {"bar": "#e7e9ec", "accent": "#ccff00"}}, "brass": {"name": "Brass", "note": "Ivory and brass on oat by day, espresso by night. The quietest.", "dark": {"bar": "#1b1511", "accent": "#d9b98a"}, "light": {"bar": "#efe8dc", "accent": "#2b1f17"}}, "enamel": {"name": "Enamel blue", "note": "Blue enamel, like an old European street sign.", "dark": {"bar": "#0b1030", "accent": "#ccff00"}, "light": {"bar": "#e9eef7", "accent": "#ccff00"}}, "claret": {"name": "Claret", "note": "Deep claret with gold lettering, like an old shopfront.", "dark": {"bar": "#180c10", "accent": "#e2c27e"}, "light": {"bar": "#f2ece5", "accent": "#5c1f2c"}}, "onyx": {"name": "Onyx", "note": "Black, white and neon. The loudest.", "dark": {"bar": "#050505", "accent": "#ccff00"}, "light": {"bar": "#f2f2f2", "accent": "#ccff00"}}};
+  function applyTheme(p, t, save) {
+    if (!PALETTES[p]) p = 'sentra';
     if (t !== 'light' && t !== 'dark') t = 'dark';
-    root.dataset.theme = t;
-    $('meta[name="theme-color"]').content = BAR[t];
-    if (save) { try { localStorage.setItem('sentra-theme', JSON.stringify({ t })); } catch (e) { /* ignore */ } }
+    root.dataset.palette = p; root.dataset.theme = t;
+    $('meta[name="theme-color"]').content = PALETTES[p][t].bar;
+    if (save) { try { localStorage.setItem('sentra-theme', JSON.stringify({ p, t })); } catch (e) { /* ignore */ } }
     document.dispatchEvent(new CustomEvent('sentra:theme'));
     syncTheme();
   }
-  function setTheme(t) {
-    const go = () => applyTheme(t, true);
+  function setTheme(p, t) {
+    const go = () => applyTheme(p, t, true);
     if (document.startViewTransition && !reduce) document.startViewTransition(go); else go();
   }
 
@@ -66,6 +67,7 @@
         <div class="side-session" id="sideSession"></div>
         <div class="theme-row">
           <button class="icon-btn" data-mode aria-label="Switch day or night"></button>
+          <button class="icon-btn" data-paint aria-label="Choose colours" aria-haspopup="dialog">${SI.I.paint}</button>
           <span style="margin-left:auto;align-self:center" id="sideLive"></span>
         </div>
       </div>
@@ -77,6 +79,7 @@
         <span id="topLive"></span>
         <a class="icon-btn site-btn" href="/" aria-label="Back to the website">${SI.MARK}</a>
         <button class="icon-btn" data-mode aria-label="Switch day or night"></button>
+        <button class="icon-btn" data-paint aria-label="Choose colours" aria-haspopup="dialog">${SI.I.paint}</button>
       </div>
     </header>
     <main class="view" id="view" tabindex="-1"></main>
@@ -84,19 +87,47 @@
   // on small screens the sidebar is hidden, so drop the duplicate theme buttons from the sidebar and keep top ones; on desktop hide top ones
   const mqDesk = matchMedia('(min-width: 861px)');
   function placeTheme() {
-    app.querySelectorAll('.topbar [data-mode]').forEach((b) => { b.hidden = mqDesk.matches; });
+    app.querySelectorAll('.topbar [data-mode], .topbar [data-paint]').forEach((b) => { b.hidden = mqDesk.matches; });
   }
   mqDesk.addEventListener('change', placeTheme); placeTheme();
 
+  /* theme popover */
+  const pop = document.createElement('div');
+  pop.className = 'pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Colours');
+  pop.innerHTML = `<div class="label">Setting</div><div class="daynight"><button data-t="light">Day</button><button data-t="dark">Night</button></div><div class="label" style="margin-bottom:6px">Colour</div>${Object.entries(PALETTES).map(([id, p]) => `<button class="swatch" data-p="${id}"><span class="c"><i></i></span><span><b>${p.name}</b><small>${p.note}</small></span></button>`).join('')}`;
+  document.body.append(pop);
   function syncTheme() {
     app.querySelectorAll('[data-mode]').forEach((b) => { b.innerHTML = root.dataset.theme === 'dark' ? SI.I.sun : SI.I.moon; });
+    pop.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === root.dataset.theme));
+    pop.querySelectorAll('[data-p]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.p === root.dataset.palette);
+      const pal = PALETTES[b.dataset.p][root.dataset.theme];
+      b.querySelector('.c').style.background = pal.bar; b.querySelector('.c i').style.background = pal.accent;
+    });
   }
   app.addEventListener('click', (e) => {
-    const m = e.target.closest('[data-mode]'); const s = e.target.closest('[data-search]');
-    if (m) setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    const m = e.target.closest('[data-mode]'); const p = e.target.closest('[data-paint]'); const s = e.target.closest('[data-search]');
+    if (m) setTheme(root.dataset.palette, root.dataset.theme === 'dark' ? 'light' : 'dark');
+    if (p) {
+      e.stopPropagation();
+      const r = p.getBoundingClientRect();
+      const w = Math.min(330, innerWidth - 24);
+      pop.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px';
+      const below = r.top < innerHeight / 2;
+      pop.style.top = below ? (r.bottom + 8) + 'px' : '';
+      pop.style.bottom = below ? '' : (innerHeight - r.top + 8) + 'px';
+      pop.classList.toggle('open');
+    }
     if (s) openPalette();
   });
-  applyTheme(root.dataset.theme, false);
+  pop.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const t = e.target.closest('[data-t]'); const p = e.target.closest('[data-p]');
+    if (t) setTheme(root.dataset.palette, t.dataset.t);
+    if (p) setTheme(p.dataset.p, root.dataset.theme);
+  });
+  document.addEventListener('click', () => pop.classList.remove('open'));
+  applyTheme(root.dataset.palette, root.dataset.theme, false);
 
   /* ───────── search palette (⌘K) ───────── */
   const scrim = document.createElement('div');
@@ -130,7 +161,7 @@
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); scrim.classList.contains('open') ? closePalette() : openPalette(); }
     if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); openPalette(); }
-    if (e.key === 'Escape') closePalette();
+    if (e.key === 'Escape') { closePalette(); pop.classList.remove('open'); }
   });
 
   /* ───────── toasts + notifications ───────── */
