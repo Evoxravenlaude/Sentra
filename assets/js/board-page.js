@@ -51,9 +51,10 @@
   }
 
   M.subscribe((d, status, err) => {
-    if (!d) { $('boardSource').textContent = 'Live feed unavailable right now (' + (err || status) + '). Retrying every 30 s.'; return; }
+    if (!d) { $('boardSource').textContent = 'The price feed didn\u2019t answer (' + (err || status) + '). Trying again in a few seconds\u2026'; return; }
     render();
   }, { interval: 30000 });
   render();
+  setTimeout(() => { if (!M.data && $('boardSource').textContent.startsWith('Connecting')) $('boardSource').textContent = 'Still connecting to the price feed\u2026 this can take a few seconds.'; }, 4000);
   setInterval(() => { if (moment === 'live') render(); }, 60000);
 })();
