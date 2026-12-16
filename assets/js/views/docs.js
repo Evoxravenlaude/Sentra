@@ -107,7 +107,7 @@ const names = BITS.filter((b) => reasons & (1n << BigInt(b.bit))).map((b) => b.n
             </section>
             <section id="api">
               <h2>Market data API</h2>
-              <p><code>GET /api/market</code> returns every stock token on Robinhood Chain (4663) with its live state. Add <code>?s=NVDA,AAPL</code> for specific symbols. Responses are cached for 10 seconds. The data comes from Robinhood Chain's public, read-only pricing API.</p>
+              <p><code>GET /api/market</code> returns every stock token on Robinhood Chain mainnet (chain 4663) with its live state. Add <code>?s=NVDA,AAPL</code> for specific symbols. Responses are cached for 10 seconds. The data comes from Robinhood Chain's public, read-only pricing API.</p>
               <div class="table-wrap"><table class="table"><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
                 <tr><td><code>s</code> <code>n</code> <code>a</code></td><td>Symbol, name, official contract address</td></tr>
                 <tr><td><code>b</code> <code>k</code></td><td>Bid and ask of the underlying stock (not multiplier-adjusted)</td></tr>

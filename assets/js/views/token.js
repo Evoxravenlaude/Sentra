@@ -105,7 +105,7 @@
         const yes = (v) => (v === false ? 'no' : v ? 'yes' : '—');
         $('tkKv').innerHTML = `
           <dt>Contract</dt><dd><button class="copy" data-copy="${t.a}">${t.a.slice(0, 8)}…${t.a.slice(-6)}${SI.I.copy}</button></dd>
-          <dt>Chain</dt><dd>Robinhood Chain · 4663</dd>
+          <dt>Chain</dt><dd>Robinhood Chain mainnet · 4663</dd>
           <dt>Shares per token</dt><dd class="mono">${t.m ? (+t.m).toFixed(6) : '—'}</dd>
           ${t.pm ? `<dt>Pending multiplier</dt><dd class="mono">${(+t.pm).toFixed(6)}${t.pt ? ' · ' + new Date(t.pt).toLocaleString() : ''}</dd>` : ''}
           <dt>Tradable · regular</dt><dd>${yes(tr.regular)}</dd>
