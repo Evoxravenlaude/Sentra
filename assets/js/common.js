@@ -238,8 +238,11 @@
   async function poll() {
     clearTimeout(timer);
     if (document.hidden) return;
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 9000); // never leave a page on "Connecting…" if a request hangs
     try {
-      const r = await fetch('/api/market' + query, { headers: { accept: 'application/json' } });
+      const r = await fetch('/api/market' + query, { headers: { accept: 'application/json' }, signal: ctrl.signal, cache: 'no-store' });
+      clearTimeout(to);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
       if (!d.tokens) throw new Error('bad payload');
@@ -248,10 +251,11 @@
       data = d; status = 'live'; lastError = null;
       record(d);
     } catch (e) {
-      status = data ? 'stale' : 'error'; lastError = String(e.message || e);
+      clearTimeout(to);
+      status = data ? 'stale' : 'error'; lastError = e.name === 'AbortError' ? 'timed out' : String(e.message || e);
     }
     subs.forEach((fn) => { try { fn(data, status, lastError); } catch (e) { console.error(e); } });
-    timer = setTimeout(poll, interval);
+    timer = setTimeout(poll, data ? interval : 5000); // first load failed: try again quickly
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && subs.size) poll(); });
 
